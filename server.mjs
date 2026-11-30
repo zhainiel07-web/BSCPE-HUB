@@ -1175,7 +1175,7 @@ export function createApp({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);
   try {
-    createApp().listen(port, "127.0.0.1", () => {
+   createApp().listen(port, "0.0.0.0", () => {
       console.log(`BSCPE Hub server is listening on port ${port}.`);
       console.log(`[BSCPE AI] ${AI_SERVER_VERSION} — diagnostic: http://localhost:${port}/api/ai/status`);
       console.log(`[BSCPE GROQ] ${SECOND_AI_VERSION} — route: POST /api/ai/groq-chat (configured: ${Boolean(String(process.env.GROQ_API_KEY || "").trim())})`);
