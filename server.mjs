@@ -108,16 +108,29 @@ function createIdeaWall({root = ROOT, maxNotes = 180, maxMarks = 600} = {}) {
     if (req.method !== 'GET' && (req.headers.origin !== origin || req.headers['x-requested-with'] !== 'BSCPE-Hub')) {
       respond(res,403,{error:'Request origin is not allowed'});return true;
     }
-    const result = await verifyUser();
-    if (result.code !== 200 || !result.account?.id) {
-      respond(res,result.code===503?503:401,{error:'Sign in to use the shared Idea Wall'});return true;
+    const publicRead = req.method === 'GET' && segments.length === 3 && segments[2] === 'public';
+    let account = null;
+    if (!publicRead) {
+      const result = await verifyUser();
+      if (result.code !== 200 || !result.account?.id) {
+        respond(res,result.code===503?503:401,{error:'Sign in to use the shared Idea Wall'});return true;
+      }
+      account = result.account;
     }
-    const account=result.account;
-    const author=String(account.user_metadata?.display_name || account.user_metadata?.full_name || account.user_metadata?.name || 'BSCPE Member').trim().slice(0,36) || 'BSCPE Member';
+    const author=String(account?.user_metadata?.display_name || account?.user_metadata?.full_name || account?.user_metadata?.name || 'BSCPE Member').trim().slice(0,36) || 'BSCPE Member';
     try {
-      if (req.method==='GET' && segments.length===2) {
+      if (req.method==='GET' && (segments.length===2 || publicRead)) {
         const data=await enqueue(async()=>({notes:await readArray(file),art:await readArray(artFile)}));
-        respond(res,200,{notes:data.notes.slice(0,maxNotes),art:data.art.slice(-maxMarks),userId:account.id});
+        const visibleItems = items => publicRead ? items.map(item => {
+          if (!item || typeof item !== 'object') return item;
+          const {owner,...visible}=item;
+          return visible;
+        }) : items;
+        respond(res,200,{
+          notes:visibleItems(data.notes.slice(0,maxNotes)),
+          art:visibleItems(data.art.slice(-maxMarks)),
+          userId:publicRead?null:account.id
+        });
         return true;
       }
       if (req.method==='POST' && segments.length===2) {
@@ -238,7 +251,7 @@ export function createApp({
   }
   async function scanAssets() {
     const assets = new Set();
-    for (const name of ["login.html", ...PAGES]) {
+    for (const name of ["login.html", "idea-wall.html", ...PAGES]) {
       let source;
       try {
         source = await readFile(resolve(root, name), "utf8");
@@ -1124,8 +1137,7 @@ export function createApp({
         res.end();
         return;
       }
-      // Shared Idea Wall: authenticated, persistent posts for all BSCPE members.
-      // Handle it before the static-file GET/HEAD restriction (POST/DELETE are supported).
+      // Public Idea Wall reads and authenticated writes are handled before static-file routing.
       if (await handleIdeaWall(req, res, {
         path,
         verifyUser: () => verified(fromCookie(req)),
@@ -1144,7 +1156,7 @@ export function createApp({
         }
         if (result.code !== 200) { redirectLogin(res, path); return; }
         approvedAccount = result.account;
-      } else if (path !== "login.html" && path !== "bscpe-local.js" && path !== "ai-assistant.js" && path !== "capri.js" && !NAVIGATION_ASSETS.has(path) && !/^(?:capri-happy|capri-playful|capri-excited)\.png$/.test(path) && !await allowedAsset(path)) {
+      } else if (path !== "login.html" && path !== "idea-wall.html" && path !== "bscpe-local.js" && path !== "ai-assistant.js" && path !== "capri.js" && !NAVIGATION_ASSETS.has(path) && !/^(?:capri-happy|capri-playful|capri-excited)\.png$/.test(path) && !await allowedAsset(path)) {
         json(res, 404, {error:"Not found"});
         return;
       }
