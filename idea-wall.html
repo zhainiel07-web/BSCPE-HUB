@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1210">
+  <meta name="description" content="Read ideas and sketches shared by the BSCPE Hub community.">
+  <title>Community Idea Wall — BSCPE HUB</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1210;
+      --surface: #111c18;
+      --surface-raised: #17241f;
+      --line: #284238;
+      --text: #eef7f2;
+      --muted: #9fb6aa;
+      --accent: #70ebc9;
+      --mint: #d7f3e5;
+      --yellow: #f8edc8;
+      --lilac: #e9def5;
+      --coral: #f7ded6;
+      --blue: #dce8f8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 4%, #1c59442c, transparent 34rem),
+        radial-gradient(ellipse at 0% 40%, #2952421c, transparent 35rem),
+        var(--bg);
+    }
+    a { color: inherit; }
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 16px;
+      z-index: 2;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #07120e;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 12px; }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      width: min(1120px, calc(100% - 40px));
+      min-height: 76px;
+      margin: 0 auto;
+      border-bottom: 1px solid #ffffff12;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #70ebc94d;
+      border-radius: 10px;
+      background: #70ebc911;
+      color: var(--accent);
+      font-size: 15px;
+    }
+    .member-link {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .member-link:hover { text-decoration: underline; }
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: clamp(42px, 8vw, 88px) 0 72px;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(40px, 8vw, 76px);
+      font-weight: 600;
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+    .intro {
+      max-width: 590px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: clamp(14px, 2vw, 16px);
+      line-height: 1.7;
+    }
+    .wall-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 44px 0 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #111c18cc;
+    }
+    #wallStatus {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .refresh-button {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid #70ebc94d;
+      border-radius: 999px;
+      background: #70ebc911;
+      color: var(--accent);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .refresh-button:hover { background: #70ebc921; }
+    .refresh-button:disabled { opacity: .6; cursor: wait; }
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+      gap: 16px;
+    }
+    .note-card {
+      position: relative;
+      display: flex;
+      min-height: 205px;
+      flex-direction: column;
+      padding: 22px 20px 17px;
+      overflow: hidden;
+      border: 1px solid #ffffff22;
+      border-radius: 14px;
+      background: var(--mint);
+      color: #1d2b24;
+      box-shadow: 0 15px 40px #0003;
+    }
+    .note-card::before {
+      position: absolute;
+      top: 10px;
+      left: calc(50% - 5px);
+      width: 10px;
+      height: 10px;
+      border: 2px solid #ffffffb0;
+      border-radius: 50%;
+      background: #798b81;
+      content: "";
+    }
+    .note-card[data-color="yellow"] { background: var(--yellow); }
+    .note-card[data-color="lilac"] { background: var(--lilac); }
+    .note-card[data-color="coral"] { background: var(--coral); }
+    .note-card[data-color="blue"] { background: var(--blue); }
+    .note-text {
+      flex: 1;
+      margin: 11px 0 22px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .note-footer {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #18251f24;
+      color: #34443b;
+      font-size: 10px;
+    }
+    .note-author {
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 800;
+      text-overflow: ellipsis;
+    }
+    .note-date { flex: 0 0 auto; opacity: .8; }
+    .empty-state, .error-state {
+      grid-column: 1 / -1;
+      padding: 42px 20px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .art-section { margin-top: 56px; }
+    .art-section h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      letter-spacing: -.03em;
+    }
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 14px;
+    }
+    .art-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .art-card svg {
+      display: block;
+      width: 100%;
+      height: 140px;
+      border-radius: 8px;
+      background-color: #0c1511;
+      background-image: radial-gradient(#8ebba344 .7px, transparent .7px);
+      background-size: 13px 13px;
+    }
+    .art-caption {
+      margin: 9px 2px 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .site-footer {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 20px 0 30px;
+      border-top: 1px solid #ffffff12;
+      color: #82978c;
+      font-size: 11px;
+    }
+    @media (max-width: 520px) {
+      .site-header, main, .site-footer { width: min(100% - 28px, 1120px); }
+      .site-header { min-height: 66px; }
+      .wall-bar { align-items: flex-start; }
+      .note-card { min-height: 180px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .note-card { animation: note-arrive .35s ease both; }
+      @keyframes note-arrive {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#communityWall">Skip to community ideas</a>
+  <header class="site-header">
+    <a class="brand" href="idea-wall.html" aria-label="BSCPE Hub Community Idea Wall">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>BSCPE HUB</span>
+    </a>
+    <a class="member-link" href="login.html?next=%2Findex.html">Member sign in <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="communityWall">
+    <p class="eyebrow">BSCPE Hub · Community board</p>
+    <h1>Good ideas grow when shared.</h1>
+    <p class="intro">Explore notes and sketches shared by the community. This public board is read-only; sign in to add your own ideas.</p>
+    <div class="wall-bar">
+      <p id="wallStatus" role="status" aria-live="polite">Loading shared ideas…</p>
+      <button class="refresh-button" id="refreshWall" type="button">Refresh wall</button>
+    </div>
+    <section class="note-grid" id="noteGrid" aria-label="Shared community notes"></section>
+    <section class="art-section" id="artSection" aria-labelledby="artHeading" hidden>
+      <h2 id="artHeading">Community sketches</h2>
+      <div class="art-grid" id="artGrid"></div>
+    </section>
+  </main>
+  <footer class="site-footer">BSCPE Hub · Ideas are shared with visitors and signed-in members.</footer>
+  <script>
+    (() => {
+      "use strict";
+      const endpoint = "api/ideas/public";
+      const status = document.getElementById("wallStatus");
+      const noteGrid = document.getElementById("noteGrid");
+      const artSection = document.getElementById("artSection");
+      const artGrid = document.getElementById("artGrid");
+      const refreshButton = document.getElementById("refreshWall");
+      const noteColors = new Set(["mint", "yellow", "lilac", "coral", "blue"]);
+      const inkColors = new Set(["#78efcf", "#9ab8ff", "#ffce73", "#f1a4cb", "#ffffff"]);
+      const ns = "http://www.w3.org/2000/svg";
+
+      function dateLabel(value) {
+        const date = new Date(value);
+        if (!Number.isFinite(date.getTime())) return "Community idea";
+        return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(date);
+      }
+
+      function renderNotes(notes) {
+        noteGrid.replaceChildren();
+        if (!notes.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "The wall is waiting for its first idea.";
+          noteGrid.append(empty);
+          return;
+        }
+        notes.forEach((note, index) => {
+          const card = document.createElement("article");
+          card.className = "note-card";
+          card.dataset.color = noteColors.has(note.color) ? note.color : ["mint", "yellow", "blue", "coral"][index % 4];
+          const text = document.createElement("p");
+          text.className = "note-text";
+          text.textContent = typeof note.text === "string" ? note.text : "";
+          const footer = document.createElement("div");
+          footer.className = "note-footer";
+          const author = document.createElement("span");
+          author.className = "note-author";
+          author.textContent = typeof note.name === "string" && note.name.trim() ? note.name.trim() : "BSCPE Member";
+          const date = document.createElement("time");
+          date.className = "note-date";
+          date.dateTime = typeof note.createdAt === "string" ? note.createdAt : "";
+          date.textContent = dateLabel(note.createdAt);
+          footer.append(author, date);
+          card.append(text, footer);
+          noteGrid.append(card);
+        });
+      }
+
+      function safePoint(value) {
+        return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 100000 ? value : null;
+      }
+
+      function renderArt(marks) {
+        artGrid.replaceChildren();
+        const valid = marks.filter(mark =>
+          mark && ["pen", "line", "rect"].includes(mark.kind) &&
+          Array.isArray(mark.points) && mark.points.length >= 2 &&
+          mark.points.length <= 120 &&
+          mark.points.every(point => Array.isArray(point) && point.length === 2 && point.every(value => safePoint(value) !== null))
+        );
+        artSection.hidden = valid.length === 0;
+        valid.slice(-30).forEach((mark, index) => {
+          const card = document.createElement("article");
+          card.className = "art-card";
+          const svg = document.createElementNS(ns, "svg");
+          const xs = mark.points.map(point => point[0]);
+          const ys = mark.points.map(point => point[1]);
+          const minX = Math.min(...xs), maxX = Math.max(...xs);
+          const minY = Math.min(...ys), maxY = Math.max(...ys);
+          const pad = 24;
+          svg.setAttribute("viewBox", `${minX - pad} ${minY - pad} ${Math.max(1, maxX - minX) + pad * 2} ${Math.max(1, maxY - minY) + pad * 2}`);
+          svg.setAttribute("role", "img");
+          svg.setAttribute("aria-label", `Community sketch ${index + 1}`);
+          const shape = document.createElementNS(ns, mark.kind === "rect" ? "rect" : "path");
+          shape.setAttribute("fill", "none");
+          shape.setAttribute("stroke", inkColors.has(mark.color) ? mark.color : "#78efcf");
+          shape.setAttribute("stroke-width", "4");
+          shape.setAttribute("stroke-linecap", "round");
+          shape.setAttribute("stroke-linejoin", "round");
+          if (mark.kind === "rect") {
+            const [a, b] = mark.points;
+            shape.setAttribute("x", String(Math.min(a[0], b[0])));
+            shape.setAttribute("y", String(Math.min(a[1], b[1])));
+            shape.setAttribute("width", String(Math.abs(b[0] - a[0])));
+            shape.setAttribute("height", String(Math.abs(b[1] - a[1])));
+          } else {
+            shape.setAttribute("d", mark.points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" "));
+          }
+          svg.append(shape);
+          const caption = document.createElement("p");
+          caption.className = "art-caption";
+          caption.textContent = "Shared community sketch";
+          card.append(svg, caption);
+          artGrid.append(card);
+        });
+      }
+
+      async function loadWall() {
+        refreshButton.disabled = true;
+        status.textContent = "Loading shared ideas…";
+        try {
+          const response = await fetch(endpoint, { cache: "no-store" });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || `The wall could not load (HTTP ${response.status}).`);
+          const notes = Array.isArray(payload.notes) ? payload.notes : [];
+          const marks = Array.isArray(payload.art) ? payload.art : [];
+          renderNotes(notes);
+          renderArt(marks);
+          status.textContent = `${notes.length} shared ${notes.length === 1 ? "idea" : "ideas"} · ${marks.length} ${marks.length === 1 ? "sketch" : "sketches"}`;
+        } catch (error) {
+          noteGrid.replaceChildren();
+          const failure = document.createElement("p");
+          failure.className = "error-state";
+          failure.textContent = error instanceof TypeError
+            ? "Could not connect to the shared wall. Please check your connection and try again."
+            : error.message;
+          noteGrid.append(failure);
+          artSection.hidden = true;
+          status.textContent = "The shared wall is temporarily unavailable.";
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      refreshButton.addEventListener("click", loadWall);
+      loadWall();
+    })();
+  </script>
+</body>
+</html>
