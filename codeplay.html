@@ -1176,6 +1176,12 @@ body {
 <link rel="stylesheet" href="navigation.css?v=6">
 <style id="codeplay-mobile-touch-and-fit">
 @media screen and (max-width: 580px) {
+  .codeplay-app > .workspace {
+    flex: 0 0 auto;
+  }
+  .codeplay-app > .workspace > .sidebar {
+    flex: 0 0 auto;
+  }
   .topbar .actions .btn,
   .workspace .sidebar .file {
     min-height: 44px;
@@ -1206,6 +1212,9 @@ body {
     min-width: 44px;
     min-height: 44px;
     touch-action: manipulation;
+  }
+  body:has(.codeplay-app) #bscpe-ai-orb {
+    display: none !important;
   }
 }
 </style>
