@@ -34,6 +34,13 @@ const MUSIC_FRAME_PAGES = new Set([
 ]);
 // Public video assets needed before login.
 const LOGIN_MEDIA = new Set(["video/banner.mp4", "login-banner.mp4", "login banner.mp4"]);
+const DEPLOYED_MEDIA_FALLBACKS = new Map([
+  ["video/banner.mp4", "banner.mp4"],
+  ["video/quiz reward 1.mp4", "quiz reward 1.mp4"],
+  ["video/quiz reward 2.mp4", "quiz reward 2.mp4"],
+  ["video/quiz reward 3.mp4", "quiz reward 3.mp4"],
+  ["video/quiz reward 4.mp4", "quiz reward 4.mp4"]
+]);
 const MIME = {
   ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8",
   ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp",
@@ -271,6 +278,26 @@ export function createApp({
     const current = await assetRefresh;
     for (const file of current) files.add(file);
     return files.has(path);
+  }
+  async function resolvePublishedFile(path) {
+    const folder = await realpath(root);
+    const candidates = [resolve(root, path)];
+    if (PUBLIC_PORTFOLIO_IMAGE.test(path)) {
+      candidates.push(resolve(root, "BSCPE-HUB-GITHUB", path));
+    }
+    const deployedMedia = DEPLOYED_MEDIA_FALLBACKS.get(path);
+    if (deployedMedia) candidates.push(resolve(root, deployedMedia));
+    for (const candidate of candidates) {
+      try {
+        const file = await realpath(candidate);
+        if (file.startsWith(folder + sep)) return file;
+      } catch (error) {
+        if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
+      }
+    }
+    const error = new Error("Not found");
+    error.code = "ENOENT";
+    throw error;
   }
   async function sendMedia(req, res, file) {
     const info = await stat(file);
@@ -1121,9 +1148,7 @@ export function createApp({
         json(res, 404, {error:"Not found"});
         return;
       }
-      const file = await realpath(resolve(root, path));
-      const folder = await realpath(root);
-      if (!file.startsWith(folder + sep)) { json(res, 404, {error:"Not found"}); return; }
+      const file = await resolvePublishedFile(path);
       if (/\.(?:mp4|mp3|wav)$/i.test(file)) {
         await sendMedia(req, res, file);
         return;
@@ -1175,7 +1200,7 @@ export function createApp({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);
   try {
-   createApp().listen(port, "0.0.0.0", () => {
+    createApp().listen(port, "0.0.0.0", () => {
       console.log(`BSCPE Hub server is listening on port ${port}.`);
       console.log(`[BSCPE AI] ${AI_SERVER_VERSION} — diagnostic: http://localhost:${port}/api/ai/status`);
       console.log(`[BSCPE GROQ] ${SECOND_AI_VERSION} — route: POST /api/ai/groq-chat (configured: ${Boolean(String(process.env.GROQ_API_KEY || "").trim())})`);
