@@ -1146,6 +1146,7 @@ body:has(.idea-board-dialog[open]){overflow:hidden}
 .idea-tools>button span{font:500 21px/1.2 var(--display)}
 .idea-tools>button small{font:500 9px/1 var(--display)}
 .idea-tools>button:hover,.idea-tools>button.is-active{background:#5cf1cf20;color:#70f2d4}
+.idea-tools>button:disabled{opacity:.45;cursor:not-allowed}
 .idea-tools-separator{height:1px;margin:3px 8px;background:#75d5ba2b}
 .idea-studio-bottom{position:absolute;z-index:5;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 22px;border-top:1px solid #6cf3d124;background:#0d1917e9;pointer-events:none}
 .idea-studio-caption{font:600 9px var(--display);letter-spacing:.12em;color:#618e83}
@@ -4181,6 +4182,13 @@ window.BSCPE_NAV_READY.then(() => {
   let drag=null, draft=null, drawShape=null, initialized=false;
   function tell(text){status.textContent=text;}
   function announce(text){messageBox.textContent=text;messageBox.hidden=false;clearTimeout(announce.timer);announce.timer=setTimeout(()=>{messageBox.hidden=true},4500);}
+  function setWriteAccess(enabled){
+    post.disabled=!enabled;
+    $('ideaAddNote').disabled=!enabled;
+    document.querySelectorAll('[data-wall-tool]').forEach(button=>{
+      button.disabled=!enabled&&button.dataset.wallTool!=='pan';
+    });
+  }
   function normalized(n){return Math.round(n*10)/10;}
   function coordsText(p){return 'X '+Math.round(p.x)+' · Y '+Math.round(p.y);}
   function defaultPosition(note,index){
@@ -4208,6 +4216,10 @@ window.BSCPE_NAV_READY.then(() => {
     setViewport();
   }
   function setTool(name){
+    if(name!=='pan'&&(!ready||!myUserId)){
+      announce(ready?'Sign in to add notes and drawings.':'Connecting to the Idea Wall.');
+      return;
+    }
     tool=name;viewport.dataset.tool=name;
     document.querySelectorAll('[data-wall-tool]').forEach(b=>{
       const active=b.dataset.wallTool===name;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
@@ -4224,7 +4236,9 @@ window.BSCPE_NAV_READY.then(() => {
     });
   }
   function openEditor(at,note=null){
-    if(note&&(note.owner!==myUserId||!myUserId))return;
+    if(!ready){announce('Connecting to the Idea Wall.');return;}
+    if(!myUserId){announce('Sign in to add or edit ideas.');return;}
+    if(note&&note.owner!==myUserId)return;
     editingNote=note;
     pinAt={x:clamp(normalized(at.x),-100000,100000),y:clamp(normalized(at.y),-100000,100000)};
     positionText.textContent='POSITION: '+coordsText(pinAt);
@@ -4475,14 +4489,14 @@ window.BSCPE_NAV_READY.then(() => {
       }
       const payload=await response.json();
       myUserId=payload.userId||null;
-      ready=true;post.disabled=false;retryIdeasBtn.hidden=true;
+      ready=true;setWriteAccess(Boolean(myUserId));retryIdeasBtn.hidden=true;
       renderNotes(Array.isArray(payload.notes)?payload.notes:[]);
       renderArt(Array.isArray(payload.art)?payload.art:[]);
       tell('Connected · Shared notes and drawings are live.');
-    }catch(e){ready=false;post.disabled=true;retryIdeasBtn.hidden=false;tell(e instanceof TypeError?'Cannot connect to '+location.origin+'. Check the Node server.':e.message);if(dialog.open)announce(status.textContent);}
+    }catch(e){ready=false;setWriteAccess(false);retryIdeasBtn.hidden=false;tell(e instanceof TypeError?'Cannot connect to '+location.origin+'. Check the Node server.':e.message);if(dialog.open)announce(status.textContent);}
   }
   form.addEventListener('submit',async e=>{
-    e.preventDefault();if(!ready||busy)return;
+    e.preventDefault();if(!ready||!myUserId||busy)return;
     const text=input.value.trim();if(!text)return;
     busy=true;post.disabled=true;tell(editingNote?'Saving your note...':'Pinning your idea...');
     try{
@@ -4495,10 +4509,10 @@ window.BSCPE_NAV_READY.then(() => {
       }
       input.value='';$('ideaCharacters').textContent='0 / 220';
       closeEditor();announce(noteBeingEdited?'Your note was updated.':'Your idea is pinned for the BSCPE community.');
-    }catch(error){announce(error.message)}finally{busy=false;await refreshIdeas();post.disabled=!ready;}
+    }catch(error){announce(error.message)}finally{busy=false;await refreshIdeas();setWriteAccess(ready&&Boolean(myUserId));}
   });
   retryIdeasBtn.addEventListener('click',refreshIdeas);
-  post.disabled=true;refreshIdeas();
+  setWriteAccess(false);refreshIdeas();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIdeas()});
   setInterval(()=>{if(!document.hidden)refreshIdeas()},45000);
 })();
