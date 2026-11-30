@@ -1175,7 +1175,34 @@ body {
 </style>
 <link rel="stylesheet" href="navigation.css?v=6">
 <style id="codeplay-mobile-touch-and-fit">
+.mobile-panel-nav {
+  display: none;
+}
 @media screen and (max-width: 580px) {
+  .mobile-panel-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 10px 0;
+  }
+  .mobile-panel-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+  .editor-pane,
+  .output-pane {
+    scroll-margin-top: 128px;
+  }
   .codeplay-app > .workspace {
     flex: 0 0 auto;
   }
@@ -1212,6 +1239,10 @@ body {
     min-width: 44px;
     min-height: 44px;
     touch-action: manipulation;
+  }
+  .editor-wrap > .CodeMirror .CodeMirror-scroll,
+  .editor-wrap > #codeEditor {
+    overscroll-behavior-y: auto;
   }
   body:has(.codeplay-app) #bscpe-ai-orb {
     display: none !important;
@@ -1263,6 +1294,10 @@ body {
         title="Run code (Ctrl+Enter)">▶ Run</button>
     </div>
   </div>
+  <nav class="mobile-panel-nav" aria-label="CodePlay panels">
+    <a href="#editorPane">Code Editor</a>
+    <a href="#previewPane">Live Preview</a>
+  </nav>
   <!-- =====================================
        MOBILE NAVIGATION
   ===================================== -->
@@ -1316,7 +1351,7 @@ body {
       </div>
     </aside>
     <!-- CODE EDITOR -->
-    <section class="editor-pane" aria-label="Code editor. Tab indents, Shift+Tab outdents, Ctrl or Cmd slash toggles comments, Ctrl or Cmd F finds text, Ctrl or Cmd S saves, and Ctrl or Cmd Enter runs code.">
+    <section class="editor-pane" id="editorPane" aria-label="Code editor. Tab indents, Shift+Tab outdents, Ctrl or Cmd slash toggles comments, Ctrl or Cmd F finds text, Ctrl or Cmd S saves, and Ctrl or Cmd Enter runs code.">
       <div class="pane-head">
         <span class="pane-title editor-heading" id="editorTitle">
           <span class="editor-language-tags" aria-label="HTML, CSS and JavaScript">
@@ -1342,7 +1377,7 @@ body {
       </div>
     </section>
     <!-- LIVE OUTPUT -->
-    <section class="output-pane" aria-label="Live output">
+    <section class="output-pane" id="previewPane" aria-label="Live output">
       <div class="preview-wrap">
         <div class="pane-head">
           <span class="panel-label" id="previewTitle">
