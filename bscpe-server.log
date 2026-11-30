@@ -1,0 +1,4 @@
+BSCPE Hub server is listening on port 3000.
+[BSCPE AI] ultron-ai-no-repeated-quote-v7 — diagnostic: http://localhost:3000/api/ai/status
+[BSCPE GROQ] groq-second-assistant-v1 — route: POST /api/ai/groq-chat (configured: true)
+[BSCPE IDEA WALL] idea-wall-2026-10-27-studio-r5-owner-eraser-theme — health check: http://localhost:3000/api/ideas/health

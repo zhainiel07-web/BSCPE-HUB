@@ -1,0 +1,3167 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta name="description" content="BSCPE Hub Color Game — Find the different shade before time runs out.">
+
+<title>Color Game — BSCPE HUB</title>
+
+
+
+<script src="bscpe-local.js"></script>
+
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+<script>
+
+try {
+
+  document.documentElement.dataset.theme =
+
+    localStorage.getItem("bscpeTheme") === "light"
+
+      ? "light"
+
+      : "dark";
+
+} catch {
+
+  document.documentElement.dataset.theme = "dark";
+
+}
+
+</script>
+
+
+
+<style>
+
+/* ==========================================
+
+   BSCPE HUB COLOR THEME
+
+   ========================================== */
+
+
+
+:root {
+
+  color-scheme: dark;
+
+  --bg: #070909;
+  --surface: #19221f;
+  --text: #eef4f1;
+  --muted: #a6b7af;
+  --line: #65efda26;
+  --accent: #65efda;
+  --nav: #111816ef;
+  --accent-wash: #65efda20;
+  --accent-edge: #65efda27;
+
+  --display: "Space Grotesk", system-ui, sans-serif;
+
+  --ease: cubic-bezier(.16,1,.3,1);
+
+}
+
+
+
+:root[data-theme="light"] {
+
+  color-scheme: light;
+
+  --bg: #eef5f1;
+  --surface: #ffffff;
+  --text: #0a1410;
+  --muted: #496157;
+  --line: #10221b28;
+  --accent: #087b65;
+  --nav: #eef5f1f2;
+  --accent-wash: #087b6520;
+  --accent-edge: #087b6527;
+
+}
+
+
+
+* {
+
+  box-sizing: border-box;
+
+  margin: 0;
+
+  padding: 0;
+
+}
+
+
+
+html {
+
+  scroll-behavior: smooth;
+
+  scroll-padding-top: 90px;
+
+}
+
+
+
+body {
+
+  min-height: 100svh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  isolation: isolate;
+
+  background: var(--bg);
+
+  color: var(--text);
+
+  font: 400 16px/1.7 Inter, system-ui, sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+
+  overflow-x: hidden;
+
+}
+
+
+
+a {
+
+  color: inherit;
+
+  text-decoration: none;
+
+}
+
+
+
+button, input {
+
+  font: inherit;
+
+}
+
+
+
+button {
+
+  color: inherit;
+
+  cursor: pointer;
+
+}
+
+
+
+img {
+
+  display: block;
+
+  max-width: 100%;
+
+}
+
+
+
+svg {
+
+  width: 20px;
+
+  height: 20px;
+
+  fill: none;
+
+  stroke: currentColor;
+
+  stroke-width: 1.7;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+
+  flex-shrink: 0;
+
+}
+
+
+
+h1, h2, h3, h4 {
+
+  font-family: var(--display);
+
+  line-height: 1.1;
+
+}
+
+
+
+[hidden] {
+
+  display: none !important;
+
+}
+
+
+
+:focus-visible {
+
+  outline: 2px solid var(--accent);
+
+  outline-offset: 4px;
+
+}
+
+
+
+::selection {
+
+  background: var(--accent);
+
+  color: var(--bg);
+
+}
+
+
+
+.wrap {
+
+  width: min(100%,1200px);
+
+  margin-inline: auto;
+
+  padding-inline: clamp(22px,5vw,64px);
+
+}
+
+
+
+.accent {
+
+  color: var(--accent);
+
+}
+
+
+
+.muted {
+
+  color: var(--muted);
+
+}
+
+
+
+.mono, .eyebrow {
+
+  font: 500 11px/1.6 var(--display);
+
+  letter-spacing: .16em;
+
+  text-transform: uppercase;
+
+}
+
+
+
+.eyebrow {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  color: var(--muted);
+
+}
+
+
+
+.eyebrow b {
+
+  color: var(--accent);
+
+}
+
+
+
+.sr-only {
+
+  position: absolute;
+
+  width: 1px;
+
+  height: 1px;
+
+  padding: 0;
+
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0,0,0,0);
+
+  white-space: nowrap;
+
+  border: 0;
+
+}
+
+
+
+.skip-link {
+
+  position: fixed;
+
+  left: 20px;
+
+  top: -80px;
+
+  padding: 10px 18px;
+
+  z-index: 500;
+
+  background: var(--text);
+
+  color: var(--bg);
+
+}
+
+
+
+.skip-link:focus {
+
+  top: 12px;
+
+}
+
+
+
+/* ==========================================
+
+   BUTTONS
+
+   ========================================== */
+
+
+
+.btn {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 14px;
+
+  min-height: 48px;
+
+  padding: 12px 25px;
+
+  background: transparent;
+
+  border: 1px solid var(--line);
+
+  border-radius: 999px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  transition:
+
+    color .2s,
+
+    background .2s,
+
+    border-color .2s,
+
+    transform .25s var(--ease);
+
+}
+
+
+
+.btn:hover {
+
+  color: var(--accent);
+
+  border-color: var(--accent);
+
+}
+
+
+
+.btn:active {
+
+  transform: scale(.97);
+
+}
+
+
+
+.btn-solid {
+
+  background: var(--text);
+
+  color: var(--bg);
+
+  border-color: var(--text);
+
+}
+
+
+
+.btn-solid:hover {
+
+  background: var(--accent);
+
+  color: var(--bg);
+
+  border-color: var(--accent);
+
+}
+
+
+
+.icon-btn {
+
+  display: inline-grid;
+
+  place-items: center;
+
+  width: 42px;
+
+  height: 42px;
+
+  flex-shrink: 0;
+
+  background: transparent;
+
+  border: 1px solid var(--line);
+
+  border-radius: 50%;
+
+  transition:
+
+    color .2s,
+
+    border-color .2s,
+
+    transform .2s;
+
+}
+
+
+
+.icon-btn:hover {
+
+  color: var(--accent);
+
+  border-color: var(--accent);
+
+}
+
+
+
+.icon-btn:active {
+
+  transform: scale(.96);
+
+}
+
+
+
+/* ==========================================
+
+   CENTERED NAVIGATION BAR
+
+   ========================================== */
+
+
+
+
+
+
+
+
+
+
+
+/* Center links independently of logo and profile */
+
+
+
+
+
+
+
+.brand {
+
+  justify-self: start;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  white-space: nowrap;
+
+  font: 700 14px/1 var(--display);
+
+  letter-spacing: .06em;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================
+
+   PROFILE MENU
+
+   ========================================== */
+
+
+
+
+
+
+
+
+
+
+
+.avatar-large img{
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================
+
+   MOBILE MENU
+
+   ========================================== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.scroll-progress {
+
+  position: fixed;
+
+  inset: 0 auto auto 0;
+
+  width: 100%;
+
+  height: 2px;
+
+  z-index: 110;
+
+  background: var(--accent);
+
+  transform: scaleX(0);
+
+  transform-origin: left;
+
+  pointer-events: none;
+
+}
+
+
+
+/* ==========================================
+
+   WAVY PORTFOLIO BACKGROUND
+
+   ========================================== */
+
+
+
+.arcade-atmosphere {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: -1;
+
+  pointer-events: none;
+
+  overflow: hidden;
+
+  background:
+
+    radial-gradient(
+
+      ellipse at 12% 23%,
+
+      color-mix(in srgb, var(--accent) 4%, transparent),
+
+      transparent 45%
+
+    ),
+
+    radial-gradient(
+
+      ellipse at 88% 76%,
+
+      color-mix(in srgb, var(--accent) 4%, transparent),
+
+      transparent 48%
+
+    );
+
+}
+
+
+
+.arcade-atmosphere::before {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background-image:
+
+    radial-gradient(
+
+      color-mix(in srgb, var(--accent) 15%, transparent) .7px,
+
+      transparent .7px
+
+    );
+
+  background-size: 34px 34px;
+
+  opacity: .2;
+
+  -webkit-mask-image:
+
+    radial-gradient(
+
+      ellipse at center,
+
+      transparent 12%,
+
+      black
+
+    );
+
+  mask-image:
+
+    radial-gradient(
+
+      ellipse at center,
+
+      transparent 12%,
+
+      black
+
+    );
+
+}
+
+
+
+.arcade-atmosphere > svg {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  fill: none;
+
+  stroke: var(--accent);
+
+  stroke-width: 1.15;
+
+  stroke-linecap: round;
+
+  opacity: .26;
+
+}
+
+
+
+.arcade-atmosphere .wave-faint {
+
+  opacity: .4;
+
+  stroke-width: .8;
+
+}
+
+
+
+.arcade-atmosphere .wave-dashed {
+
+  stroke-dasharray: 3 11;
+
+  opacity: .5;
+
+}
+
+
+
+.arcade-atmosphere .wave-dot {
+
+  fill: var(--accent);
+
+  stroke: none;
+
+  opacity: .9;
+
+}
+
+
+
+:root[data-theme="light"] .arcade-atmosphere {
+
+  background:
+
+    radial-gradient(
+
+      ellipse at 12% 23%,
+
+      color-mix(in srgb, var(--accent) 4%, transparent),
+
+      transparent 45%
+
+    ),
+
+    radial-gradient(
+
+      ellipse at 88% 76%,
+
+      color-mix(in srgb, var(--accent) 3%, transparent),
+
+      transparent 48%
+
+    );
+
+}
+
+
+
+:root[data-theme="light"] .arcade-atmosphere::before {
+
+  background-image:
+
+    radial-gradient(
+
+      color-mix(in srgb, var(--accent) 15%, transparent) .7px,
+
+      transparent .7px
+
+    );
+
+}
+
+
+
+:root[data-theme="light"] .arcade-atmosphere > svg {
+
+  opacity: .31;
+
+}
+
+
+
+/* ==========================================
+
+   CURSOR DOT
+
+   ========================================== */
+
+
+
+.cursor-dot {
+
+  position: fixed;
+
+  left: 0;
+
+  top: 0;
+
+  width: 5px;
+
+  height: 5px;
+
+  margin: -2.5px 0 0 -2.5px;
+
+  border-radius: 50%;
+
+  background: var(--accent);
+
+  z-index: 400;
+
+  pointer-events: none;
+
+  opacity: 0;
+
+  display: none;
+
+  transform: translate3d(-30px,-30px,0);
+
+}
+
+
+
+@media screen and
+
+  (hover:hover) and
+
+  (pointer:fine) and
+
+  (prefers-reduced-motion:no-preference) {
+
+  .cursor-dot {
+
+    display: block;
+
+  }
+
+}
+
+
+
+/* ==========================================
+
+   COLOR GAME DESIGN
+
+   ========================================== */
+
+
+
+.game-wrapper {
+
+  flex: 1;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  text-align: center;
+
+  width: 100%;
+
+  max-width: 600px;
+
+  margin: 92px auto 0;
+
+  padding: 34px 12px 48px;
+
+}
+
+
+
+.game-wrapper .eyebrow {
+
+  justify-content: center;
+
+  margin-bottom: 16px;
+
+  font-size: 10px;
+
+}
+
+
+
+.game-wrapper h1 {
+
+  font-size: clamp(2.4rem,7vw,3.8rem);
+
+  font-weight: 500;
+
+  letter-spacing: -.06em;
+
+  text-transform: uppercase;
+
+}
+
+
+
+.dev-tag {
+
+  color: var(--muted);
+
+  font-size: 12px;
+
+  margin: 12px 0 8px;
+
+}
+
+
+
+.game-instructions {
+
+  max-width: 380px;
+
+  margin: 0 12px 18px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+
+}
+
+
+
+.stats-bar {
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 24px;
+
+  margin: 8px 0;
+
+  width: 100%;
+
+}
+
+
+
+.stats-bar h2 {
+
+  font: 500 13px/1.7 var(--display);
+
+  color: var(--muted);
+
+}
+
+
+
+#score,
+
+#timer {
+
+  font-size: 24px;
+
+  font-weight: 600;
+
+  color: var(--accent);
+
+}
+
+
+
+#level {
+
+  font: 500 12px/1.7 var(--display);
+
+  color: var(--muted);
+
+  margin: 4px 0;
+
+}
+
+
+
+/* Keep the original tile-game appearance */
+
+
+
+#game {
+
+  width: min(88vw,380px);
+
+  height: min(88vw,380px);
+
+  margin: 12px auto;
+
+  display: grid;
+
+  gap: 6px;
+
+  touch-action: manipulation;
+
+  background: var(--surface);
+
+  padding: 8px;
+
+  border-radius: 14px;
+
+  border: 1px solid var(--line);
+
+  box-shadow: 0 14px 45px #0002;
+
+}
+
+
+
+.box {
+
+  width: 100%;
+
+  height: 100%;
+
+  border: 2px solid rgba(255,255,255,.8);
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition: transform .08s;
+
+}
+
+
+
+.box:active {
+
+  transform: scale(.92);
+
+}
+
+
+
+button.start-btn {
+
+  width: min(90%,380px);
+
+  padding: 14px;
+
+  min-height: 48px;
+
+  margin-top: 10px;
+
+  border: 1px solid var(--text);
+
+  border-radius: 999px;
+
+  background: var(--text);
+
+  color: var(--bg);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  touch-action: manipulation;
+
+  transition:
+
+    background .2s,
+
+    color .2s,
+
+    border-color .2s,
+
+    transform .25s var(--ease);
+
+}
+
+
+
+button.start-btn:hover {
+
+  background: var(--accent);
+
+  border-color: var(--accent);
+
+  color: var(--bg);
+
+}
+
+
+
+button.start-btn:active {
+
+  transform: scale(.97);
+
+}
+
+
+
+#message {
+
+  min-height: 26px;
+
+  margin-bottom: 8px;
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  color: var(--text);
+
+}
+
+
+
+/* ==========================================
+
+   CENTERED FOOTER
+
+   ========================================== */
+
+
+
+.footer-inner {
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  padding: 26px 0 32px;
+
+  border-top: 1px solid var(--line);
+
+  color: var(--muted);
+
+  text-align: center;
+
+  font-size: 11px;
+
+}
+
+
+
+/* ==========================================
+
+   PROFILE EDITOR
+
+   ========================================== */
+
+
+
+.modal {
+
+  width: min(520px,calc(100% - 28px));
+
+  max-height: calc(100dvh - 28px);
+
+  margin: auto;
+
+  background: var(--surface);
+
+  color: var(--text);
+
+  border: 1px solid var(--line);
+
+  border-radius: 20px;
+
+  overflow: auto;
+
+  padding: 0;
+
+}
+
+
+
+.modal[open] {
+
+  animation: panel-in .35s var(--ease) both;
+
+}
+
+
+
+.modal::backdrop {
+
+  background: #000b;
+
+  backdrop-filter: blur(7px);
+
+}
+
+
+
+.modal-close {
+
+  position: absolute;
+
+  top: 14px;
+
+  right: 14px;
+
+  z-index: 1;
+
+  background: var(--surface);
+
+  font-size: 22px;
+
+}
+
+
+
+.profile-cover {
+
+  height: 112px;
+
+  background:
+
+    radial-gradient(
+
+      ellipse at top left,
+
+      color-mix(in srgb, var(--accent) 13%, transparent),
+
+      transparent 70%
+
+    ),
+
+    var(--bg);
+
+  border-bottom: 1px solid var(--line);
+
+}
+
+
+
+:root[data-theme="light"] .profile-cover {
+
+  background:
+
+    radial-gradient(
+
+      ellipse at top left,
+
+      color-mix(in srgb, var(--accent) 13%, transparent),
+
+      transparent 70%
+
+    ),
+
+    var(--bg);
+
+}
+
+
+
+.profile-content {
+
+  padding: 0 30px 30px;
+
+}
+
+
+
+.avatar-large {
+
+  position: relative;
+
+  width: 100px;
+
+  height: 100px;
+
+  margin-top: -50px;
+
+  margin-bottom: 20px;
+
+  border: 4px solid var(--surface);
+
+  outline: 1px solid var(--line);
+
+  border-radius: 50%;
+
+  background: var(--bg);
+
+  color: var(--accent);
+
+  overflow: hidden;
+
+}
+
+
+
+.avatar-large::after {
+
+  content: "Change";
+
+  position: absolute;
+
+  inset: auto 0 0;
+
+  padding: 2px 0;
+
+  background: #000b;
+
+  color: white;
+
+  text-align: center;
+
+  font-size: 10px;
+
+}
+
+
+
+#avatarContent {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 100%;
+
+  height: 100%;
+
+}
+
+
+
+#avatarContent svg {
+
+  width: 46px;
+
+  height: 46px;
+
+}
+
+
+
+#profileModalNameDisplay {
+
+  font: 600 26px/1.2 var(--display);
+
+  margin: 12px 0;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+
+.profile-content label {
+
+  display: block;
+
+  margin: 12px 0 6px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+
+}
+
+
+
+.field {
+
+  display: block;
+
+  width: 100%;
+
+  min-width: 0;
+
+  padding: 12px 14px;
+
+  background: var(--bg);
+
+  color: var(--text);
+
+  border: 1px solid var(--line);
+
+  border-radius: 9px;
+
+  font-size: 16px;
+
+}
+
+
+
+.modal-note {
+
+  color: var(--muted);
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+  margin-top: 8px;
+
+}
+
+
+
+.form-error {
+
+  min-height: 20px;
+
+  margin-top: 10px;
+
+  font-size: 12px;
+
+  color: var(--accent);
+
+}
+
+
+
+.profile-actions {
+
+  display: flex;
+
+  gap: 10px;
+
+  flex-wrap: wrap;
+
+  margin-top: 22px;
+
+}
+
+
+
+.toast {
+
+  position: fixed;
+
+  bottom: 24px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  z-index: 300;
+
+  width: max-content;
+
+  max-width: calc(100% - 32px);
+
+  padding: 12px 20px;
+
+  background: var(--text);
+
+  color: var(--bg);
+
+  border-radius: 12px;
+
+  box-shadow: 0 12px 40px #0004;
+
+  font-size: 13px;
+
+}
+
+
+
+/* ==========================================
+
+   ANIMATIONS (NO LOADING DELAY)
+
+   ========================================== */
+
+
+
+@keyframes panel-in {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(18px);
+
+  }
+
+
+
+  to {
+
+    opacity: 1;
+
+    transform: none;
+
+  }
+
+}
+
+
+
+@keyframes menu-in {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(8px) scale(.98);
+
+  }
+
+
+
+  to {
+
+    opacity: 1;
+
+    transform: none;
+
+  }
+
+}
+
+
+
+/* ==========================================
+
+   RESPONSIVE
+
+   ========================================== */
+
+
+
+@media (max-width:1100px) {
+
+  
+
+
+
+  
+
+}
+
+
+
+@media (max-width:820px) {
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  .game-wrapper {
+
+    margin-top: 88px;
+
+    padding-top: 24px;
+
+  }
+
+}
+
+
+
+@media (max-width:560px) {
+  .brand {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  .icon-btn {
+
+    width: 38px;
+
+    height: 38px;
+
+  }
+
+
+
+  .profile-content {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width:430px) {
+  .game-wrapper {
+    width: calc(100% - 16px);
+    max-width: 100%;
+    padding: 18px 8px 32px;
+  }
+  .game-wrapper h1 {
+    font-size: clamp(1.8rem, 9vw, 2.4rem);
+  }
+  .stats-bar {
+    gap: 12px;
+  }
+  #game {
+    width: min(100%, 380px);
+    height: min(88vw, 380px);
+  }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  button.start-btn {
+    min-height: 44px;
+  }
+  .profile-content {
+    padding-inline: 18px;
+  }
+  .profile-actions .btn,
+  .profile-actions button {
+    width: 100%;
+  }
+}
+
+
+
+@media (max-height:520px) and (max-width:820px) {
+
+  
+
+
+
+  
+
+}
+
+
+
+@media (prefers-reduced-motion:reduce) {
+
+  html {
+
+    scroll-behavior: auto;
+
+  }
+
+
+
+  *, *::before, *::after {
+
+    animation: none !important;
+
+    transition: none !important;
+
+  }
+
+}
+
+
+
+@media print {
+
+  .arcade-atmosphere, .scroll-progress, .modal, .toast, .start-btn{
+
+    display: none !important;
+
+  }
+
+
+
+  .game-wrapper {
+
+    margin-top: 0;
+
+    padding-top: 10px;
+
+  }
+
+
+
+  #game {
+
+    box-shadow: none;
+
+  }
+
+}
+
+</style>
+
+<style id="color-index-sidebar-base">
+
+/* Left navigation — keep the existing header, account menu and all animations. */
+:root{--sidebar-width:240px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#main,#footer{margin-left:var(--sidebar-width)}
+#footer{width:auto;max-width:none}
+/* Prevent oversized assembly heading from pushing the layout horizontally. */
+.assembly-title{width:min(100%,calc(100vw - var(--sidebar-width) - 110px))}
+
+</style>
+<style id="color-index-sidebar-expanded">
+
+/* Fixed navigation positioning and smooth icon-only collapse. */
+:root{--sidebar-width:270px;--sidebar-expanded-width:270px;--sidebar-collapsed-width:78px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Make the top header and page exactly follow the sidebar width. */
+
+
+
+#main,#footer{margin-left:var(--sidebar-width);transition:margin-left .32s cubic-bezier(.16,1,.3,1)}
+#footer{width:auto;max-width:none}
+.assembly-title{max-width:100%;width:min(100%,calc(100vw - var(--sidebar-width) - 85px))}
+/* Collapsed rail: keep the icons visible and center them. */
+
+
+
+
+
+
+
+
+
+/* Mobile stays top-nav + hamburger; no reserved sidebar space. */
+
+
+
+@media (max-width:1100px){
+  
+  
+  
+  
+  #main,#footer{margin-left:0}
+  .assembly-title{width:min(100%,calc(100vw - 50px))}
+}
+@media print{
+ 
+ #main,#footer{margin-left:0 !important}
+}
+@media(prefers-reduced-motion:reduce){
+ #main, #footer{transition:none}
+}
+
+/* ================================================================
+   SIDEBAR COMFORT & CONTRAST FIX
+   Wider icon-only rail, roomier navigation, consistent theme text.
+   Keeps the same links, profile/login logic, 3-D carousel and effects.
+   ================================================================ */
+:root{
+  --sidebar-expanded-width:292px;
+  --sidebar-collapsed-width:100px;
+  --sidebar-width:var(--sidebar-expanded-width);
+  --sidebar-foreground:#ffffff;
+  --sidebar-secondary:#e1e9e5;
+  --sidebar-panel:#151e1b;
+  --sidebar-selected:rgba(101,239,218,.14);
+  --sidebar-hover:rgba(101,239,218,.09);
+}
+:root[data-theme="light"]{
+  --sidebar-foreground:#0a0a0a;
+  --sidebar-secondary:#161d19;
+  --sidebar-panel:#f5faf7;
+  --sidebar-selected:rgba(8,123,101,.13);
+  --sidebar-hover:rgba(8,123,101,.07);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Compact sidebar: icons have a wider click target and more breathing room. */
+
+
+
+
+
+
+
+
+
+/* Make mobile navigation labels high-contrast too. */
+
+
+@media (max-width:1100px){
+  
+}
+
+
+</style>
+<style id="color-index-sidebar-mini-tooltip">
+
+/* Compact proportions. Preserves the black/white text of both themes. */
+:root {
+  --sidebar-expanded-width: 248px;
+  --sidebar-collapsed-width: 72px;
+  --sidebar-width: var(--sidebar-expanded-width);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Narrow mini mode, while maintaining comfortable targets. */
+
+
+
+
+
+
+
+
+
+
+/* Hover labels are outside the scrolling sidebar, so they never get clipped. */
+
+
+
+@media (max-width: 1100px) {  }
+@media (prefers-reduced-motion: reduce) {  }
+
+</style>
+<style id="color-index-sidebar-ink">
+
+/* Sidebar icons: pure black in light theme, pure white in dark theme. */
+:root { --bscpe-icon-ink: #ffffff; }
+:root[data-theme="light"] { --bscpe-icon-ink: #080808; }
+
+
+
+</style>
+<style id="color-game-layout-adjustment">
+
+/* Center Color Game within the remaining space beside the Index sidebar. */
+#main.game-wrapper {
+  width: calc(100% - var(--sidebar-width));
+  max-width: none;
+  margin: 92px 0 0 var(--sidebar-width);
+  padding: 34px 18px 48px;
+  transition: margin-left .32s cubic-bezier(.16,1,.3,1),width .32s cubic-bezier(.16,1,.3,1);
+}
+#footer.wrap {
+  width: calc(100% - var(--sidebar-width));
+  max-width: none;
+  margin: 0 0 0 var(--sidebar-width);
+  transition: margin-left .32s cubic-bezier(.16,1,.3,1),width .32s cubic-bezier(.16,1,.3,1);
+}
+@media (min-width:1101px) {
+  
+  
+  
+}
+@media (max-width:1100px) {
+  
+  
+  
+  
+  
+  #main.game-wrapper { width:100%; margin:88px auto 0; padding-top:24px; }
+  #footer.wrap {width:min(100%,1200px);margin:0 auto;}
+}
+@media (max-width:560px) {
+  #main.game-wrapper{padding:22px 12px 42px;}
+  
+}
+@media print {
+  #main.game-wrapper{width:100%;margin:0 auto;padding-top:15px;}
+  #footer.wrap{width:100%;margin:0 auto;}
+}
+
+</style>
+<link rel="stylesheet" href="navigation.css?v=6">
+</head>
+
+
+
+<body id="top">
+<div id="shared-navigation"></div>
+<script src="navigation.js?v=3"></script>
+
+
+
+
+<!-- ======================================
+
+     WAVY BACKGROUND
+
+     ====================================== -->
+
+
+
+<div class="arcade-atmosphere" aria-hidden="true">
+
+  <svg viewBox="0 0 1440 900"
+
+    preserveAspectRatio="xMidYMid slice">
+
+
+
+    <path
+
+      d="M-250 115 C60 -120 315 240 630 92 S1170 -30 1690 140"
+
+    />
+
+
+
+    <path class="wave-faint"
+
+      d="M-250 160 C80 -65 330 286 650 135 S1190 19 1690 185"
+
+    />
+
+
+
+    <path class="wave-dashed"
+
+      d="M-260 207 C140 -24 365 330 700 182 S1260 75 1680 225"
+
+    />
+
+
+
+    <path
+
+      d="M-220 670 C145 465 415 790 754 618 S1260 500 1690 680"
+
+    />
+
+
+
+    <path class="wave-faint"
+
+      d="M-230 716 C150 520 430 835 770 663 S1265 558 1690 723"
+
+    />
+
+
+
+    <path class="wave-dashed"
+
+      d="M-240 765 C155 580 445 882 790 711 S1270 615 1690 775"
+
+    />
+
+
+
+    <path class="wave-faint"
+
+      d="M-150 360 C100 290 110 130 375 240 S675 400 820 290 S1230 195 1590 380"
+
+    />
+
+
+
+    <circle class="wave-dot"
+
+      cx="240" cy="123" r="3"/>
+
+
+
+    <circle class="wave-dot"
+
+      cx="1180" cy="590" r="3"/>
+
+
+
+    <circle class="wave-dot"
+
+      cx="125" cy="680" r="2"/>
+
+
+
+    <circle class="wave-dot"
+
+      cx="1310" cy="204" r="2"/>
+
+
+
+  </svg>
+
+</div>
+
+
+
+<!-- ICONS -->
+
+
+
+<svg aria-hidden="true"
+
+  style="position:absolute;width:0;height:0;overflow:hidden">
+
+
+
+  <symbol id="person" viewBox="0 0 24 24">
+
+    <path
+
+      fill="currentColor"
+
+      stroke="none"
+
+      d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z"
+
+    />
+
+  </symbol>
+
+</svg>
+
+
+
+<a class="skip-link" href="#main">
+
+  Skip to content
+
+</a>
+
+
+
+<div class="scroll-progress"
+
+  id="scrollProgress"
+
+  aria-hidden="true"></div>
+
+
+
+<div class="cursor-dot"
+
+  id="cursorDot"
+
+  aria-hidden="true"></div>
+
+
+
+<!-- ======================================
+
+     CENTERED NAVIGATION
+
+     ====================================== -->
+
+
+
+
+
+
+
+
+
+
+
+<!-- ======================================
+
+     COLOR GAME
+
+     ====================================== -->
+
+
+
+<main class="game-wrapper"
+
+  id="main"
+
+  aria-labelledby="gameTitle">
+
+
+
+  <p class="eyebrow">
+
+    <b>01</b> — Games / Color challenge
+
+  </p>
+
+
+
+  <h1 id="gameTitle">
+
+    Color Game<span class="accent">.</span>
+
+  </h1>
+
+
+
+  <div class="dev-tag">
+
+    Developed by Zhainiel Bianzon
+
+  </div>
+
+
+
+  <p class="game-instructions"
+
+    id="how-to-play">
+
+    Find the tile with a different shade
+
+    before time runs out.
+
+  </p>
+
+
+
+  <!-- SCORE AND TIMER -->
+
+
+
+  <div class="stats-bar">
+
+
+
+    <h2>
+
+      Score:
+
+      <span id="score">0</span>
+
+    </h2>
+
+
+
+    <h2>
+
+      Time:
+
+      <span id="timer">30</span>s
+
+    </h2>
+
+
+
+  </div>
+
+
+
+  <div id="level">
+
+    Level: 4 × 4
+
+  </div>
+
+
+
+  <!-- GAME GRID -->
+
+
+
+  <div id="game"></div>
+
+
+
+  <p id="message" role="status">
+
+    Press START to begin
+
+  </p>
+
+
+
+  <button
+
+    class="start-btn"
+
+    id="start-btn"
+
+    type="button">
+
+    START GAME
+
+  </button>
+
+
+
+</main>
+
+
+
+<!-- ======================================
+
+     CLEAN FOOTER
+
+     ====================================== -->
+
+
+
+<footer class="wrap" id="footer">
+
+
+
+  <div class="footer-inner">
+
+
+
+    <p>
+
+      Developed by Zhainiel Bianzon
+
+    </p>
+
+
+
+    <p>
+
+      &copy;
+
+      <span id="year"></span>
+
+      BSCPE Hub · Lipa City Colleges
+
+    </p>
+
+
+
+  </div>
+
+</footer>
+
+
+
+<!-- ======================================
+
+     PROFILE MODAL
+
+     ====================================== -->
+
+
+
+
+
+
+
+
+
+
+
+<!-- ======================================
+
+     NAVIGATION / THEME / PROFILE
+
+     ====================================== -->
+
+
+
+<script>(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+/* =====================================
+
+     FALLBACK IMAGES
+
+     ===================================== */
+
+
+
+  $$("img[data-fallback]").forEach(image => {
+
+    image.addEventListener("error",() => {
+
+      image.hidden = true;
+
+    });
+
+
+
+    if (image.complete && !image.naturalWidth) {
+
+      image.hidden = true;
+
+    }
+
+  });
+
+
+
+  /* =====================================
+
+     SCROLL PROGRESS
+
+     ===================================== */
+
+
+
+  $("year").textContent =
+
+    new Date().getFullYear();
+
+
+
+  let framePending = false;
+
+
+
+  function renderScroll() {
+
+    framePending = false;
+
+
+
+    const total = Math.max(
+
+      0,
+
+      document.documentElement.scrollHeight -
+
+      innerHeight
+
+    );
+
+
+
+    const progress =
+
+      total > 0
+
+        ? Math.min(1,Math.max(0,scrollY/total))
+
+        : 0;
+
+
+
+    $("scrollProgress").style.transform =
+
+      `scaleX(${progress})`;
+
+
+
+    $("header")?.classList.toggle(
+
+      "scrolled",
+
+      scrollY > 20 || document.getElementById("mobileMenu")?.hidden === false
+
+    );
+
+  }
+
+
+
+  function requestScroll() {
+
+    if (framePending) return;
+
+
+
+    framePending = true;
+
+    requestAnimationFrame(renderScroll);
+
+  }
+
+
+
+  window.addEventListener(
+
+    "scroll",
+
+    requestScroll,
+
+    {passive:true}
+
+  );
+
+
+
+  window.addEventListener(
+
+    "resize",
+
+    requestScroll,
+
+    {passive:true}
+
+  );
+
+
+
+  window.addEventListener(
+
+    "pageshow",
+
+    requestScroll
+
+  );
+
+
+
+  requestScroll();
+
+
+
+  /* =====================================
+
+     CURSOR DOT
+
+     ===================================== */
+
+
+
+  const cursorDot = $("cursorDot");
+
+
+
+  const motionPreference = matchMedia(
+
+    "(prefers-reduced-motion:reduce)"
+
+  );
+
+
+
+  const finePointer = matchMedia(
+
+    "(hover:hover) and (pointer:fine)"
+
+  );
+
+
+
+  let cursorFrame = 0;
+
+  let cursorX = 0;
+
+  let cursorY = 0;
+
+
+
+  function hideCursorDot() {
+
+    if (cursorFrame) {
+
+      cancelAnimationFrame(cursorFrame);
+
+    }
+
+
+
+    cursorFrame = 0;
+
+    cursorDot.style.opacity = "0";
+
+  }
+
+
+
+  window.addEventListener(
+
+    "pointermove",
+
+    event => {
+
+      if (
+
+        motionPreference.matches ||
+
+        !finePointer.matches ||
+
+        event.pointerType === "touch"
+
+      ) {
+
+        hideCursorDot();
+
+        return;
+
+      }
+
+
+
+      cursorX = event.clientX;
+
+      cursorY = event.clientY;
+
+
+
+      if (cursorFrame) return;
+
+
+
+      cursorFrame = requestAnimationFrame(() => {
+
+        cursorFrame = 0;
+
+
+
+        cursorDot.style.transform =
+
+          `translate3d(${cursorX}px,${cursorY}px,0)`;
+
+
+
+        cursorDot.style.opacity = "1";
+
+      });
+
+    },
+
+    {passive:true}
+
+  );
+
+
+
+  window.addEventListener("blur",hideCursorDot);
+
+  window.addEventListener("pagehide",hideCursorDot);
+
+
+
+  motionPreference.addEventListener(
+
+    "change",
+
+    hideCursorDot
+
+  );
+
+
+
+  finePointer.addEventListener(
+
+    "change",
+
+    hideCursorDot
+
+  );
+
+
+
+  
+})();
+</script>
+
+
+
+<!-- ======================================
+
+     ORIGINAL COLOR GAME LOGIC
+
+     ====================================== -->
+
+
+
+<script>
+
+"use strict";
+
+
+
+let score = 0;
+
+let gridSize = 4;
+
+let timeLeft = 30;
+
+let timerInterval = null;
+
+let isPlaying = false;
+
+
+
+const gameBoard = document.getElementById("game");
+
+const scoreDisplay = document.getElementById("score");
+
+const timerDisplay = document.getElementById("timer");
+
+const levelDisplay = document.getElementById("level");
+
+const messageDisplay = document.getElementById("message");
+
+const startButton = document.getElementById("start-btn");
+
+
+
+/* START GAME */
+
+
+
+function startGame() {
+
+  score = 0;
+
+  gridSize = 4;
+
+  timeLeft = 30;
+
+  isPlaying = true;
+
+
+
+  scoreDisplay.textContent = score;
+
+  timerDisplay.textContent = timeLeft;
+
+
+
+  messageDisplay.textContent =
+
+    "Find the different color!";
+
+
+
+  startButton.textContent =
+
+    "RESTART GAME";
+
+
+
+  if (timerInterval) {
+
+    clearInterval(timerInterval);
+
+  }
+
+
+
+  timerInterval = setInterval(() => {
+
+    timeLeft--;
+
+
+
+    timerDisplay.textContent = timeLeft;
+
+
+
+    if (timeLeft <= 0) {
+
+      endGame();
+
+    }
+
+  },1000);
+
+
+
+  newRound();
+
+}
+
+
+
+/* END GAME */
+
+
+
+function endGame() {
+
+  clearInterval(timerInterval);
+
+  timerInterval = null;
+
+
+
+  isPlaying = false;
+
+  timeLeft = 0;
+
+
+
+  timerDisplay.textContent = "0";
+
+
+
+  messageDisplay.textContent =
+
+    "⏰ Game Over! Final Score: " + score;
+
+
+
+  gameBoard.replaceChildren();
+
+}
+
+
+
+/* CREATE A NEW ROUND */
+
+
+
+function newRound() {
+
+  if (!isPlaying) return;
+
+
+
+  gameBoard.replaceChildren();
+
+
+
+  gameBoard.style.gridTemplateColumns =
+
+    `repeat(${gridSize},1fr)`;
+
+
+
+  gameBoard.style.gridTemplateRows =
+
+    `repeat(${gridSize},1fr)`;
+
+
+
+  levelDisplay.textContent =
+
+    `Level: ${gridSize} × ${gridSize}`;
+
+
+
+  /* ORIGINAL COLOR PALETTE */
+
+
+
+  const colors = [
+
+    [255,0,0],
+
+    [0,120,255],
+
+    [0,180,80],
+
+    [150,0,200],
+
+    [255,140,0],
+
+    [255,200,0],
+
+    [0,180,180],
+
+    [200,120,0],
+
+    [80,180,255],
+
+    [105,80,140]
+
+  ];
+
+
+
+  const color =
+
+    colors[Math.floor(Math.random()*colors.length)];
+
+
+
+  const [r,g,b] = color;
+
+
+
+  /* INCREASING DIFFICULTY */
+
+
+
+  let difference;
+
+
+
+  if (score < 2) {
+
+    difference = 50;
+
+  } else if (score < 5) {
+
+    difference = 35;
+
+  } else if (score < 8) {
+
+    difference = 25;
+
+  } else if (score < 12) {
+
+    difference = 18;
+
+  } else {
+
+    difference = 12;
+
+  }
+
+
+
+  let differentR;
+
+  let differentG;
+
+  let differentB;
+
+
+
+  if (
+
+    r+difference <= 255 &&
+
+    g+difference <= 255 &&
+
+    b+difference <= 255
+
+  ) {
+
+    differentR = r+difference;
+
+    differentG = g+difference;
+
+    differentB = b+difference;
+
+
+
+  } else {
+
+    differentR = Math.max(0,r-difference);
+
+    differentG = Math.max(0,g-difference);
+
+    differentB = Math.max(0,b-difference);
+
+  }
+
+
+
+  const totalBoxes = gridSize*gridSize;
+
+
+
+  const answer =
+
+    Math.floor(Math.random()*totalBoxes);
+
+
+
+  const mainColor =
+
+    `rgb(${r},${g},${b})`;
+
+
+
+  const differentColor =
+
+    `rgb(${differentR},${differentG},${differentB})`;
+
+
+
+  /* GENERATE COLOR TILES */
+
+
+
+  for (let i=0;i<totalBoxes;i++) {
+
+    const box = document.createElement("div");
+
+
+
+    box.className = "box";
+
+
+
+    const correct = i === answer;
+
+
+
+    box.style.backgroundColor =
+
+      correct ? differentColor : mainColor;
+
+
+
+    box.addEventListener("click",() => {
+
+      if (!isPlaying) return;
+
+
+
+      if (correct) {
+
+        /* CORRECT: +1 POINT AND +2 SECONDS */
+
+
+
+        score++;
+
+        timeLeft += 2;
+
+
+
+        scoreDisplay.textContent = score;
+
+        timerDisplay.textContent = timeLeft;
+
+
+
+        messageDisplay.textContent =
+
+          "Correct! +2s";
+
+
+
+        /* INCREASE GRID EVERY 3 POINTS */
+
+
+
+        if (score%3 === 0) {
+
+          gridSize++;
+
+        }
+
+
+
+        newRound();
+
+
+
+      } else {
+
+        /* WRONG: -3 SECONDS */
+
+
+
+        timeLeft = Math.max(0,timeLeft-3);
+
+
+
+        timerDisplay.textContent = timeLeft;
+
+
+
+        messageDisplay.textContent =
+
+          "Wrong! -3s";
+
+
+
+        if (timeLeft <= 0) {
+
+          endGame();
+
+        }
+
+      }
+
+    });
+
+
+
+    gameBoard.append(box);
+
+  }
+
+}
+
+
+
+/* START BUTTON */
+
+
+
+startButton.addEventListener(
+
+  "click",
+
+  startGame
+
+);
+
+</script>
+
+
+
+
+
+
+</body>
+
+</html>

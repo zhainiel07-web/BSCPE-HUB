@@ -1,0 +1,136 @@
+<header class="top-header" id="header">
+  <div class="wrap header-inner">
+    <a href="index.html" class="brand" aria-label="BSCPE Hub home">
+      <span class="brand-mark">
+        <span aria-hidden="true">&lt;/&gt;</span>
+        <img src="image/ccte logo.jpg" alt="" data-fallback>
+      </span>
+      <span>BSCPE HUB<span class="accent">.</span></span>
+    </a>
+
+    <div class="header-tools">
+      <div class="hub-search" id="hubSearch">
+        <form id="hubSearchForm" role="search" autocomplete="off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
+          <label class="sr-only" for="hubSearchInput">Search BSCPE Hub</label>
+          <input id="hubSearchInput" type="search" placeholder="Search Hub..." aria-controls="hubSearchResults" aria-expanded="false" maxlength="80" />
+          <kbd class="search-key">/</kbd>
+        </form>
+        <div class="hub-search-results" id="hubSearchResults" hidden role="listbox" aria-label="Search suggestions"></div>
+      </div>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false">☼</button>
+
+      <div class="profile-menu">
+        <button class="icon-btn" id="profileTrigger" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profileMenu">
+          <span class="avatar-small" id="navAvatarContainer"><svg aria-hidden="true"><use href="#person"/></svg></span>
+        </button>
+
+        <div class="dropdown-content" id="profileMenu" hidden>
+          <p class="menu-name" id="navProfileName">Guest User</p>
+          <button id="loginMenuBtn" type="button">Login</button>
+          <button id="openProfileModalBtn" type="button">View / Edit Profile</button>
+          <button id="colorMenuBtn" type="button" aria-expanded="false" aria-controls="colorPalettePanel">Change colors <span aria-hidden="true" class="palette-arrow">▾</span></button>
+          <div class="color-palette-panel" id="colorPalettePanel" hidden>
+            <span class="palette-caption">Website color combinations</span>
+            <button type="button" data-palette="default"><span class="palette-dots"><i style="--swatch:#070909"></i><i style="--swatch:#19221f"></i><i style="--swatch:#65efda"></i></span>Default — Forest Mint</button>
+            <button type="button" data-palette="ocean"><span class="palette-dots"><i style="--swatch:#0a1524"></i><i style="--swatch:#17293f"></i><i style="--swatch:#68c9e8"></i></span>Ocean Blue</button>
+            <button type="button" data-palette="amethyst"><span class="palette-dots"><i style="--swatch:#171420"></i><i style="--swatch:#292335"></i><i style="--swatch:#c2a1f2"></i></span>Amethyst Slate</button>
+            <button type="button" data-palette="black"><span class="palette-dots"><i style="--swatch:#050505"></i><i style="--swatch:#181818"></i><i style="--swatch:#f8f8f8"></i></span>Carbon Black</button>
+          </div>
+          <a href="#overview">Activity guide</a>
+          <button id="printPageBtn" type="button">Print this page</button>
+          <button id="logoutMenuBtn" type="button" hidden>Log out</button>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="hamburger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+    </div>
+  </div>
+</header>
+
+<aside class="desktop-sidebar" id="desktopSidebar" aria-label="BSCPE Hub navigation">
+  <div class="sidebar-brand-area">
+    <a href="index.html" class="sidebar-brand" title="BSCPE Hub Home" aria-label="BSCPE Hub Home">
+      <img src="image/ccte logo.jpg" alt="CCTE logo" onerror="this.style.display='none'">
+      <span class="sidebar-brand-name">BSCPE HUB<span class="accent">.</span></span>
+    </a>
+    <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="desktopSidebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+    </button>
+  </div>
+  <p class="sidebar-intro"><span class="sidebar-heading-dot"></span><span>EXPLORE BSCPE HUB</span></p>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a class="nav-link" href="index.html" title="Home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="sidebar-link-text">Home</span></a>
+    <a class="nav-link" href="about.html" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="sidebar-link-text">Portfolio</span></a>
+    <div class="sidebar-nav-title"><span>GAMES</span></div>
+    <a class="nav-link" href="color.html" title="Color Game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="7.5" cy="10" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="17" cy="10" r="1"/><path d="M12 21a3 3 0 0 1-2-5c1-1 3-1 4 0"/></svg><span class="sidebar-link-text">Color Game</span></a>
+    <a class="nav-link" href="flappybird.html" title="Flappy Bird"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8c-2-1-4-1-6 0L8 5 6 9l-4 2 4 3v3l6 1c5 0 8-4 8-10Z"/><path d="M16 9h.01M4 11l-2-2"/></svg><span class="sidebar-link-text">Flappy Bird</span></a>
+    <div class="sidebar-nav-title"><span>EXAMS</span></div>
+    <a class="nav-link" href="quiz.html" title="Web Quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 13h4M8 17h6"/></svg><span class="sidebar-link-text">Web Quiz</span></a>
+    <a class="nav-link" href="midterm.html" title="Student Form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h6"/></svg><span class="sidebar-link-text">Student Form</span></a>
+    <div class="sidebar-nav-title"><span>MORE</span></div>
+    <a class="nav-link" href="food.html" title="Canteen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M18 3v18M18 3c-4 3-4 8 0 10h2"/></svg><span class="sidebar-link-text">Canteen</span></a>
+    <a class="nav-link" href="codeplay.html" title="CodePlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-4 18"/></svg><span class="sidebar-link-text">CodePlay</span></a>
+    <a class="nav-link" href="spotify.html" title="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="sidebar-link-text">Music</span></a>
+  </nav>
+  <div class="sidebar-bottom">
+    <span class="sidebar-bottom-mark">&lt;/&gt;</span>
+    <div class="sidebar-bottom-text"><strong>Code. Create. Explore.</strong><small>Lipa City Colleges · CCTE</small></div>
+  </div>
+</aside>
+
+<!-- This style is included in navigation.html so it is loaded with the actual fetched sidebar markup. -->
+<style id="bscpe-sidebar-brand-top-spacing-fix">
+  @media screen and (min-width: 1101px) {
+    body:not(.sidebar-is-collapsed) #desktopSidebar .sidebar-brand {
+      position: relative !important;
+      top: 16px !important;
+    }
+
+    body:not(.sidebar-is-collapsed) #desktopSidebar .sidebar-collapse-btn {
+      position: relative !important;
+      top: 16px !important;
+      bottom: auto !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" hidden>
+  <a href="index.html" class="nav-link" aria-current="page">Home</a>
+  <a href="about.html" class="nav-link">Portfolio</a>
+  <div class="mobile-section-title">GAMES</div>
+  <a href="color.html" class="nav-link">Color Game</a>
+  <a href="flappybird.html" class="nav-link">Flappy Bird</a>
+  <div class="mobile-section-title">EXAMS</div>
+  <a href="quiz.html" class="nav-link">Web Quiz</a>
+  <a href="midterm.html" class="nav-link">Student Form</a>
+  <div class="mobile-section-title">MORE</div>
+  <a href="food.html" class="nav-link">Canteen</a>
+  <a href="codeplay.html" class="nav-link">CodePlay</a>
+  <a href="spotify.html" class="nav-link">Music</a>
+  <p class="mono mobile-note">BSCPE Digital Lab · Lipa City Colleges</p>
+</nav>
+
+<dialog class="modal" id="profileModal" aria-labelledby="profileModalNameDisplay">
+  <button class="icon-btn modal-close" type="button" data-close aria-label="Close profile">×</button>
+  <div class="profile-cover"></div>
+  <div class="profile-content">
+    <button class="avatar-large" id="profileAvatarBtn" type="button" aria-label="Change profile picture">
+      <span id="avatarContent"><svg aria-hidden="true"><use href="#person"/></svg></span>
+    </button>
+    <input type="file" id="profileImageInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+    <p class="mono accent">Student profile</p>
+    <h2 id="profileModalNameDisplay">Guest User</h2>
+    <label for="profileModalNameInput" id="editNameLabel" hidden>Display name</label>
+    <input class="field" id="profileModalNameInput" maxlength="80" autocomplete="name" hidden>
+    <p class="muted">Lipa City Colleges</p>
+    <p class="modal-note">Click your picture to change it. Your profile is saved in this browser and shared with the About page.</p>
+    <p class="form-error" id="profileError" role="status"></p>
+    <div class="profile-actions">
+      <button class="btn btn-solid" id="modalEditSaveBtn" type="button">Edit name</button>
+      <button class="btn" id="cancelEditBtn" type="button" hidden>Cancel</button>
+    </div>
+  </div>
+</dialog>
+<p class="toast" id="toast" role="status" hidden></p>

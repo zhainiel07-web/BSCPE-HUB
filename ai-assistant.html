@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holo Assistant — 3D Design and Chat Template</title>
+  <!-- Edit this file to change the assistant's appearance. Your live site runs its code through ai-assistant.js. -->
+  <!-- Keep existing IDs so ai-assistant.js can connect the buttons and chat. -->
+  <style id="bscpe-ai-hologram-styles">
+:root {
+
+  --ai-accent: #ffb347;
+
+  --ai-accent-strong: #ff9826;
+
+  --ai-accent-soft: rgba(255,179,71,.18);
+
+  --ai-accent-soft-2: rgba(255,179,71,.10);
+
+  --ai-accent-line: rgba(255,179,71,.35);
+
+  --ai-send-text: #08110f;
+
+  --ai-avatar-bg: rgba(255,171,51,.18);
+
+  --ai-avatar-text: #ffb347;
+
+}
+
+/* Small floating button; full Three.js effect renders inside #hologram. */
+#bscpe-ai-orb {
+  width: 76px; height: 76px;
+}
+#bscpe-ai-orb #hologram {
+  position:absolute; inset:0; width:100%; height:100%;
+  overflow:hidden; border-radius:50%; pointer-events:none;
+}
+#bscpe-ai-orb #hologram canvas {
+  display:block; width:100%; height:100%; border-radius:50%;
+  pointer-events:none;
+}
+#bscpe-ai-orb {
+
+  position: fixed; top: 0; left: 0; z-index: 800;
+
+  display: grid; place-items: center;
+
+  width: 68px; height: 68px; border-radius: 50%;
+
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+
+  border: 1px solid var(--ai-accent-line);
+
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ai-accent) 20%, #1a120d), #0f0d0e 68%, #050708);
+
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ai-accent) 11%, transparent), 0 0 24px color-mix(in srgb, var(--ai-accent) 34%, transparent), inset 0 0 14px color-mix(in srgb, var(--ai-accent) 19%, transparent);
+
+  transition: box-shadow .2s ease, border-color .2s ease;
+
+  -webkit-tap-highlight-color: transparent;
+
+  isolation: isolate;
+
+}
+
+#bscpe-ai-orb:hover, #bscpe-ai-orb:focus-visible {
+
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ai-accent) 16%, transparent), 0 0 34px color-mix(in srgb, var(--ai-accent) 48%, transparent), inset 0 0 15px color-mix(in srgb, var(--ai-accent) 24%, transparent);
+
+}
+
+#bscpe-ai-orb:active { cursor: grabbing; }
+
+#bscpe-ai-orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 50%; }
+
+#bscpe-ai-orb .ai-fallback { position:absolute; inset:13px; display:grid; place-items:center; color:var(--ai-accent); pointer-events:none; }
+
+#bscpe-ai-orb .ai-fallback svg { width:32px;height:32px;stroke:currentColor;filter:drop-shadow(0 0 6px var(--ai-accent)); }
+
+#bscpe-ai-orb.ai-3d-ready .ai-fallback { opacity:0; }
+#bscpe-ai-orb:has(#hologram) { width:76px; height:76px; }
+@media(max-width:460px) { #bscpe-ai-orb:has(#hologram) {width:64px; height:64px;} }
+
+
+#bscpe-ai-orb::after {
+
+  content: ''; position:absolute; right:-3px; bottom:1px; height:11px; width:11px;
+
+  border-radius:50%; background:#63f4cf; box-shadow: 0 0 7px #63f4cf;
+
+  border:2px solid #0c1512; pointer-events:none;
+
+}
+
+#bscpe-ai-chat {
+
+  position:fixed; top:0; left:0; z-index:799;
+
+  width:min(360px,calc(100vw - 24px)); height:min(470px,calc(100dvh - 24px));
+
+  display:flex; flex-direction:column; overflow:hidden;
+
+  border-radius:19px; border:1px solid var(--line);
+
+  color:var(--text); background:var(--surface);
+
+  box-shadow:0 20px 70px #0007, 0 0 0 1px color-mix(in srgb, var(--ai-accent) 18%, transparent);
+
+  opacity:0; visibility:hidden; pointer-events:none;
+
+  transform:translateY(10px) scale(.97);
+
+  transition:opacity .2s ease, transform .22s ease, visibility .2s;
+
+  font-family:"Inter",system-ui,sans-serif;
+
+}
+
+#bscpe-ai-chat.ai-open { opacity:1; visibility:visible; pointer-events:auto; transform:none; }
+
+.ai-chat-header {
+
+  position: relative;
+
+  display:flex; align-items:center; gap:10px; padding:13px 14px;
+
+  background:linear-gradient(120deg,var(--surface),var(--bg));
+
+  border-bottom:1px solid var(--line);
+
+}
+
+.ai-chat-avatar {
+
+  display:grid; place-items:center; width:32px; height:32px; border-radius:12px; flex:none;
+
+  background:var(--ai-avatar-bg); color:var(--ai-avatar-text); font-size:19px;
+
+}
+
+.ai-chat-heading { min-width:0; flex:1; }
+
+.ai-chat-heading strong { display:block; font:700 13px/1.35 var(--display); color:var(--text); }
+
+.ai-chat-heading small { display:block; font-size:10px; color:var(--muted); }
+
+.ai-chat-actions { display:flex; align-items:center; gap:8px; }
+
+.ai-icon-btn {
+
+  display:grid; place-items:center; width:30px; height:30px; flex:none;
+
+  border:1px solid var(--line); border-radius:9px; background:transparent;
+
+  color:var(--text); cursor:pointer; transition:.18s ease;
+
+}
+
+.ai-icon-btn:hover { background:var(--accent-wash); border-color:var(--ai-accent-line); }
+
+.ai-icon-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+
+.ai-chat-menu {
+
+  position:absolute; top:56px; right:14px; min-width:160px;
+
+  border:1px solid var(--line); border-radius:14px;
+
+  background:var(--surface); color:var(--text);
+
+  box-shadow:0 18px 36px rgba(0,0,0,.22);
+
+  padding:10px; opacity:0; visibility:hidden; pointer-events:none;
+
+  transform:translateY(-6px) scale(.98);
+
+  transition:opacity .16s ease, transform .16s ease, visibility .16s ease;
+
+}
+
+.ai-chat-menu { z-index: 20; }
+.ai-chat-menu.ai-open { opacity:1; visibility:visible; pointer-events:auto; transform:none; }
+
+.ai-chat-menu strong { display:block; font-size:11px; margin-bottom:8px; }
+
+.ai-color-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+
+.ai-color-btn {
+
+  width:26px; height:26px; border-radius:50%; border:2px solid transparent;
+
+  cursor:pointer; padding:0; box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;
+
+}
+
+.ai-color-btn[aria-pressed="true"] { border-color:var(--text); transform:scale(1.06); }
+
+.ai-chat-log {
+
+  flex:1; min-height:0; overflow:auto; overscroll-behavior:contain;
+
+  padding:16px 13px 8px; display:flex; flex-direction:column; gap:12px; scrollbar-width:thin;
+
+}
+
+.ai-chat-bubble {
+
+  align-self:flex-start; max-width:89%; padding:11px 13px;
+
+  border-radius:14px 14px 14px 4px; background:var(--bg);
+
+  border:1px solid var(--line); font-size:12px; line-height:1.58;
+
+  color:var(--text); overflow-wrap:anywhere; white-space:pre-wrap;
+
+}
+
+.ai-chat-bubble.ai-user {
+
+  align-self:flex-end; background:var(--ai-accent-soft);
+
+  border-color:var(--ai-accent-line); border-radius:14px 14px 4px 14px;
+
+}
+
+.ai-chat-bubble a { display:block; color:var(--accent); font-weight:650; margin-top:7px; text-decoration:underline; text-underline-offset:3px; }
+
+.ai-chat-quick { display:flex; gap:6px; padding:8px 12px 10px; overflow-x:auto; scrollbar-width:none; flex:none; }
+
+.ai-chat-quick button {
+
+  background:var(--bg); color:var(--text); border:1px solid var(--line);
+
+  border-radius:999px; padding:7px 10px; font-size:11px; white-space:nowrap; cursor:pointer;
+  min-height:36px;
+
+}
+
+.ai-chat-quick button:hover { border-color:var(--ai-accent-line); color:var(--ai-accent-strong); }
+.ai-chat-quick button:focus-visible,
+.ai-action-buttons button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ai-chat-quick button[aria-pressed="true"] { border-color:var(--ai-accent-line); color:var(--ai-accent-strong); }
+.ai-action-buttons { display:flex; gap:8px; margin-top:10px; }
+.ai-action-buttons button {
+  min-height:36px; padding:7px 12px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--text);
+  font-family:inherit; font-size:11px; font-weight:600; line-height:1.2; cursor:pointer;
+}
+.ai-action-buttons button[data-confirm-action] {
+  border-color:var(--ai-accent-line); background:var(--ai-accent-soft);
+  color:var(--ai-accent-strong);
+}
+.ai-action-buttons button:disabled { opacity:.55; cursor:wait; }
+
+.ai-chat-form { display:flex; align-items:end; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--line); }
+
+.ai-chat-form input {
+
+  flex:1; min-width:0; border:1px solid var(--line); border-radius:11px;
+
+  padding:11px 12px; background:var(--bg); color:var(--text); font-size:12px; outline:none;
+
+}
+
+.ai-chat-form input:focus { border-color:var(--ai-accent-line); }
+
+.ai-chat-form .ai-mic-btn,
+
+.ai-chat-form .ai-send-btn {
+
+  flex:none; display:grid; place-items:center; width:44px; height:42px;
+
+  border-radius:11px; cursor:pointer;
+
+}
+
+.ai-chat-form .ai-mic-btn {
+
+  border:1px solid var(--line); background:var(--bg); color:var(--text);
+
+}
+
+.ai-chat-form .ai-mic-btn:hover { border-color:var(--ai-accent-line); color:var(--ai-accent-strong); }
+
+.ai-chat-form .ai-mic-btn.ai-listening {
+
+  background:var(--ai-accent-soft); border-color:var(--ai-accent-line);
+
+  color:var(--ai-accent-strong); box-shadow:0 0 0 3px color-mix(in srgb, var(--ai-accent) 12%, transparent);
+
+}
+
+.ai-chat-form .ai-mic-btn svg,
+
+.ai-chat-form .ai-send-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+.ai-chat-form .ai-send-btn {
+
+  border:0; background:var(--ai-accent); color:var(--ai-send-text); font-weight:700;
+
+}
+
+.ai-chat-form .ai-send-btn:disabled,
+
+.ai-chat-form .ai-mic-btn:disabled { opacity:.55; cursor:wait; }
+
+.ai-chat-hint { padding:0 13px 9px; color:var(--muted); font-size:9px; line-height:1.4; }
+
+.sr-only {
+
+  position:absolute !important; width:1px; height:1px; padding:0; margin:-1px;
+
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+
+}
+
+@media (max-width:460px) {
+
+  #bscpe-ai-orb { width:64px; height:64px; }
+
+  #bscpe-ai-chat { height:min(430px,calc(100dvh - 16px)); }
+
+}
+
+@media (prefers-reduced-motion:reduce){ #bscpe-ai-chat,#bscpe-ai-orb,.ai-chat-menu{transition:none} }
+
+@media print { #bscpe-ai-orb,#bscpe-ai-chat { display:none !important; } }
+  /* When visiting ai-assistant.html directly as a design preview. */
+body.ai-design-preview {
+  --bg:#070909;--surface:#19221f;--text:#eef4f1;
+  --muted:#a6b7af;--line:#65efda26;--accent:#65efda;
+  --accent-wash:#65efda20;--display:"Inter",system-ui,sans-serif;
+  background:#070909;min-height:100vh;font-family:Inter,system-ui,sans-serif;
+}
+
+
+/* ===========================================================
+   CAPRI ONLY — COMPACT FLOATING UI, matched to picture 2
+   One bubble, one 116x155 sprite, one pencil/voice capsule.
+   No surrounding chat window. Ultron uses original styles.
+   =========================================================== */
+#bscpe-ai-chat .ai-chat-log[hidden],
+#bscpe-ai-chat .capri-message-log[hidden],
+#bscpe-ai-chat .capri-scene[hidden],
+#bscpe-ai-chat .capri-tools[hidden] {display:none!important;}
+/* Keep the compact capsule completely out of Ultron's original layout. */
+#bscpe-ai-chat:not(.capri-mode) .capri-mini-controls {display:none!important;}
+
+/* When Capri's floating conversation is open, the launcher is hidden.
+   The launcher is kept in the DOM and returns when the chat closes. */
+body:has(#bscpe-ai-chat.capri-mode.ai-open) #bscpe-ai-orb.capri-orb-mode {
+  opacity:0!important; visibility:hidden!important;pointer-events:none!important;
+}
+
+#bscpe-ai-chat.capri-mode {
+  --capri-cyan:#2ee6ff;
+  --capri-pink:#ff1262;
+  width:min(454px,calc(100vw - 16px));
+  height:min(475px,calc(100dvh - 20px));
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  isolation:isolate;
+  pointer-events:none;
+  color:#d6f4ff;
+  font-family:'Courier New',monospace;
+}
+#bscpe-ai-chat.capri-mode::before {display:none!important;}
+#bscpe-ai-chat.capri-mode .ai-chat-log,
+#bscpe-ai-chat.capri-mode .ai-chat-quick,
+#bscpe-ai-chat.capri-mode .ai-chat-hint {display:none!important;}
+
+/* Minimal external options and close: not a full-size header. */
+#bscpe-ai-chat.capri-mode .ai-chat-header {
+  position:absolute;top:0;right:5px;left:auto;
+  display:flex;justify-content:flex-end;align-items:center;
+  z-index:10;width:auto;height:26px;min-height:0;
+  padding:0;border:0;background:transparent!important;
+  box-shadow:none;gap:0;pointer-events:none;
+}
+#bscpe-ai-chat.capri-mode .ai-chat-avatar,
+#bscpe-ai-chat.capri-mode .ai-chat-heading {display:none!important;}
+#bscpe-ai-chat.capri-mode .ai-chat-actions {display:flex;gap:4px;pointer-events:auto;}
+#bscpe-ai-chat.capri-mode .ai-icon-btn {
+  display:grid;place-items:center;width:24px;height:24px;
+  padding:3px;border:1px solid #58d7ec66;border-radius:5px;
+  background:#070c14d9;color:#b6edff;opacity:.72;
+}
+#bscpe-ai-chat.capri-mode .ai-icon-btn:hover,
+#bscpe-ai-chat.capri-mode .ai-icon-btn:focus-visible {opacity:1;color:#fff;border-color:var(--capri-cyan);}
+#bscpe-ai-chat.capri-mode .ai-icon-btn svg {width:13px;height:13px;}
+#bscpe-ai-chat.capri-mode .ai-character-select {
+  display:block;width:87px;min-width:0;height:25px;padding:2px 4px;
+  background:#070c14;color:#d1f7ff;border:1px solid var(--capri-cyan);
+  border-radius:4px;font:10px 'Courier New',monospace;
+}
+#bscpe-ai-chat.capri-mode .ai-chat-menu,
+#bscpe-ai-chat.capri-mode .ai-chat-menu.ai-open {
+  /* Ultron keeps its color menu. Capri has voice/vision options instead. */
+  display:none!important;
+  pointer-events:none!important;
+}
+
+/* SPEECH BUBBLE, WITH SMALL STARTUP PROMPT AND LAST RESPONSE. */
+#bscpe-ai-chat.capri-mode .capri-message-log {
+  position:absolute;top:38px;left:5px;right:auto;
+  width:calc(100% - 75px);max-width:374px;
+  height:auto;min-height:85px;max-height:145px;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:4px;
+  margin:0;padding:10px 15px 11px;
+  z-index:2;overflow-y:auto;overflow-x:hidden;
+  border:2px solid var(--capri-cyan)!important;border-radius:4px;
+  background:linear-gradient(160deg,rgba(3,8,16,.97),rgba(7,13,24,.94));
+  box-shadow:0 0 14px #06e4ff34,inset 0 0 18px #22baff0b;
+  scrollbar-width:thin;scrollbar-color:#42e6ff77 transparent;
+  pointer-events:auto;
+}
+#bscpe-ai-chat.capri-mode .capri-message-log::before {
+  content:'> SYS: standby';
+  display:block;flex:none;
+  margin:0 0 2px 0;padding:0 0 1px 10px;
+  border-left:3px solid var(--capri-pink);
+  color:#8e95ab;
+  font:italic 11px/1.4 'Courier New',monospace;
+  letter-spacing:.1em;
+}
+/* Limit the compact bubble to the newest message; the JS retains history. */
+#bscpe-ai-chat.capri-mode .capri-message-log .ai-chat-bubble {
+  display:none;max-width:100%;margin:0;
+  padding:1px 0 1px 10px;
+  border:0;border-left:3px solid var(--capri-pink);border-radius:0;
+  background:transparent;color:#b8e8fa;
+  font:500 13px/1.55 'Courier New',monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+#bscpe-ai-chat.capri-mode .capri-message-log .ai-chat-bubble:last-child {display:block;}
+#bscpe-ai-chat.capri-mode .capri-message-log .ai-chat-bubble::before {
+  content:'CAPRI:';color:#ff296e;font-weight:800;margin-right:8px;
+}
+#bscpe-ai-chat.capri-mode .capri-message-log .ai-chat-bubble.ai-user {
+  border-left-color:#28e1ff;color:#d7eaff;
+}
+#bscpe-ai-chat.capri-mode .capri-message-log .ai-chat-bubble.ai-user::before {
+  content:'> YOU:';color:#bfd5eb;
+}
+
+/* Tail points down from speech bubble to Capri's head. */
+#bscpe-ai-chat.capri-mode .capri-scene {
+  position:absolute;top:var(--capri-scene-top,150px);right:48px;bottom:auto;left:auto;
+  display:block;width:116px;height:155px;flex:none;
+  margin:0;padding:0;overflow:visible;
+  background:transparent!important;pointer-events:none;
+  z-index:3;
+}
+#bscpe-ai-chat.capri-mode .capri-scene::before {
+  content:'';position:absolute;
+  top:-12px;left:22px;width:28px;height:34px;
+  border-right:2px solid var(--capri-cyan);
+  border-bottom:2px solid var(--capri-cyan);
+  background:linear-gradient(133deg,rgba(5,11,20,.92) 0 48%,transparent 49%);
+  transform:skewY(-29deg) rotate(6deg);
+  pointer-events:none;z-index:-1;
+}
+#bscpe-ai-chat.capri-mode .capri-scene>small,
+#bscpe-ai-chat.capri-mode .capri-studio-orbit,
+#bscpe-ai-chat.capri-mode .capri-artwork-error {display:none!important;}
+#bscpe-ai-chat.capri-mode .capri-character-frame {
+  position:absolute;inset:0;width:116px;height:155px;
+  transform:translate(var(--drag-x,0px),var(--drag-y,0px));
+  cursor:grab;pointer-events:auto;touch-action:none;
+}
+#bscpe-ai-chat.capri-mode .capri-character-float {
+  position:relative;width:100%;height:100%;
+  transform:translate(var(--look-x,0px),var(--look-y,0px)) rotate(var(--lean,0deg));
+  animation:capri-ref-hover 4s ease-in-out infinite;
+  filter:drop-shadow(0 6px 9px #0007);
+}
+#bscpe-ai-chat.capri-mode .capri-pose-image {
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  pointer-events:none;
+}
+#bscpe-ai-chat.capri-mode .capri-pose-image:not(.active),
+#bscpe-ai-chat.capri-mode .capri-pose-image[hidden] {display:none!important;}
+@keyframes capri-ref-hover {0%,100%{top:0}50%{top:-5px}}
+
+/* TWO-BUTTON CAPSULE UNDER CAPRI, like the picture. */
+#bscpe-ai-chat.capri-mode .capri-mini-controls {
+  position:absolute;top:var(--capri-controls-top,320px);right:51px;left:auto;bottom:auto;
+  z-index:7;display:flex;align-items:center;
+  height:43px;padding:3px 5px;
+  border:1px solid #555a65;border-radius:25px;
+  background:#171a22ee;box-shadow:0 6px 18px #0008;
+  pointer-events:auto;
+}
+#bscpe-ai-chat.capri-mode .capri-mini-controls button {
+  display:grid;place-items:center;flex:none;
+  height:34px;width:43px;padding:5px;
+  color:#eef7ff;border:0;border-radius:18px;
+  background:transparent;cursor:pointer;
+}
+#bscpe-ai-chat.capri-mode .capri-mini-controls button:hover,
+#bscpe-ai-chat.capri-mode .capri-mini-controls button:focus-visible {
+  background:#2a3040;color:var(--capri-cyan);
+}
+#bscpe-ai-chat.capri-mode .capri-mini-controls .capri-mini-divider {
+  display:block;width:1px;height:21px;background:#6b7080a0;
+}
+#bscpe-ai-chat.capri-mode .capri-mini-controls svg {
+  width:22px;height:22px;stroke:currentColor;fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* Keep the original form; open it only when pencil is pressed. */
+#bscpe-ai-chat.capri-mode .ai-chat-form {
+  position:absolute;left:5px;right:5px;top:36px;bottom:auto;
+  z-index:8;display:flex;align-items:center;gap:6px;
+  width:auto;height:52px;min-height:52px;
+  margin:0;padding:6px;
+  background:#050b16ed;border:1px solid var(--capri-cyan);
+  border-radius:6px;clip-path:none;
+  box-shadow:0 0 16px #24dff83b;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(-5px);
+  transition:opacity .14s,transform .14s,visibility .14s;
+}
+#bscpe-ai-chat.capri-mode.capri-editing .ai-chat-form {
+  opacity:1;visibility:visible;pointer-events:auto;transform:none;
+}
+/* Pencil mode reserves a whole row for the input; never overlay a reply. */
+#bscpe-ai-chat.capri-mode.capri-editing .capri-message-log {
+  top:112px;
+  max-height:132px;
+}
+#bscpe-ai-chat.capri-mode .ai-chat-form::before {display:none;}
+#bscpe-ai-chat.capri-mode .ai-chat-form input {
+  flex:1;min-width:0;height:36px;padding:5px 9px;
+  color:#e0f9ff;background:transparent;border:0;
+  border-radius:0;outline:0;font:12px 'Courier New',monospace;
+}
+#bscpe-ai-chat.capri-mode .ai-chat-form .ai-mic-btn,
+#bscpe-ai-chat.capri-mode .ai-chat-form .ai-send-btn {
+  display:grid;place-items:center;flex:none;width:35px;height:35px;
+  border-radius:4px;padding:4px;cursor:pointer;
+}
+#bscpe-ai-chat.capri-mode .ai-chat-form .ai-mic-btn {
+  border:1px solid #ff2f77b8;color:#ff6a9c;background:#ff2f771c;
+}
+#bscpe-ai-chat.capri-mode .ai-chat-form .ai-send-btn {
+  border:1px solid var(--capri-cyan);color:#001119;background:#4ce7ff;
+}
+
+/* Advanced voice/vision/speaker controls still work, shown from the options menu. */
+#bscpe-ai-chat.capri-mode .capri-tools {
+  display:none;position:absolute;top:var(--capri-options-top,200px);right:auto;left:5px;bottom:auto;
+  z-index:12;width:200px;max-width:calc(100% - 10px);max-height:210px;
+  margin:0;padding:9px;gap:6px;flex-direction:column;align-items:stretch;
+  overflow:auto;border:1px solid #32d4ed9e;border-radius:7px;
+  background:#08101df7;box-shadow:0 12px 30px #000a;
+  pointer-events:auto;
+}
+#bscpe-ai-chat.capri-mode:has(.ai-chat-menu.ai-open) .capri-tools {display:flex;}
+#bscpe-ai-chat.capri-mode .capri-tools button {
+  display:block;flex:none;padding:8px;border:1px solid #27b9d573;
+  border-radius:5px;background:#0c1824;color:#c5f7ff;
+  font:11px 'Courier New',monospace;text-align:left;
+}
+#bscpe-ai-chat.capri-mode .capri-tools button[aria-pressed='true'] {
+  border-color:var(--capri-cyan);background:#12303b;color:#e4fbff;
+}
+#bscpe-ai-chat.capri-mode .capri-monitor-label,
+#bscpe-ai-chat.capri-mode .capri-voice-indicator {
+  display:block;max-width:100%;color:#9db6c8;
+  font:10px/1.4 'Courier New',monospace;overflow-wrap:anywhere;
+}
+#bscpe-ai-chat.capri-mode .ai-mic-btn.ai-listening,
+#bscpe-ai-chat.capri-mode .capri-mini-voice[aria-pressed='true']{
+  color:#ff7eac!important;box-shadow:inset 0 0 13px #ff2e6b55;
+}
+
+@media(max-width:460px){
+  #bscpe-ai-chat.capri-mode {
+    width:calc(100vw - 12px);height:min(475px,calc(100dvh - 12px));
+  }
+  #bscpe-ai-chat.capri-mode .capri-message-log {
+    left:4px;width:calc(100% - 40px);max-width:none;
+    min-height:78px;max-height:145px;padding:9px 10px;
+  }
+  #bscpe-ai-chat.capri-mode .capri-scene {
+    right:37px;top:var(--capri-scene-top,150px);width:116px;height:155px;
+  }
+  #bscpe-ai-chat.capri-mode .capri-mini-controls {right:42px;top:var(--capri-controls-top,320px);}
+  #bscpe-ai-chat.capri-mode .ai-chat-form {
+    left:4px;right:auto;top:36px;
+    width:min(330px,calc(100vw - 64px));box-sizing:border-box;
+  }
+  #bscpe-ai-chat.capri-mode .capri-tools {left:4px;right:auto;top:var(--capri-options-top,200px);}
+}
+@media(max-height:410px){
+  #bscpe-ai-chat.capri-mode {height:calc(100dvh - 12px);}
+  #bscpe-ai-chat.capri-mode .capri-message-log{max-height:84px;}
+  #bscpe-ai-chat.capri-mode .capri-scene {top:var(--capri-scene-top,160px);}
+  #bscpe-ai-chat.capri-mode .capri-mini-controls {top:auto;bottom:4px;}
+}
+@media(prefers-reduced-motion:reduce){
+  #bscpe-ai-chat.capri-mode .capri-character-float {animation:none;}
+}
+
+</style>
+</head>
+<body class="ai-design-preview">
+  <!-- AI hologram: draggable launcher -->
+<div id="bscpe-ai-orb" role="button" tabindex="0" aria-label="Open Holo Assistant; drag to move" aria-controls="bscpe-ai-chat" aria-expanded="false" title="Holo Assistant — drag or click">
+  <!-- EDITABLE HIGH-RESOLUTION THREE.JS HOLOGRAM CANVAS HOST -->
+  <div id="hologram" aria-hidden="true"></div>
+
+  <span class="ai-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="4" ry="8"/><path d="M4 12h16M7 6c3 3 7 3 10 0M7 18c3-3 7-3 10 0"/></svg></span>
+
+</div>
+
+<section id="bscpe-ai-chat" role="dialog" aria-label="Holo Assistant chat" aria-hidden="true">
+
+  <div class="ai-chat-header">
+
+    <span class="ai-chat-avatar" aria-hidden="true">✦</span>
+
+    <div class="ai-chat-heading"><strong>Holo Assistant</strong><small>Your guide to every BSCPE Hub page · drag to move</small></div>
+
+    <div class="ai-chat-actions">
+
+      <button class="ai-icon-btn" id="bscpe-ai-menu-toggle" type="button" aria-label="Assistant options" aria-haspopup="menu" aria-expanded="false" title="Change assistant color">
+
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"></circle><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"></circle></svg>
+
+      </button>
+
+      <button class="ai-icon-btn" id="bscpe-ai-close" type="button" aria-label="Close chat" title="Close chat">
+
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+
+      </button>
+
+    </div>
+
+    <div class="ai-chat-menu" id="bscpe-ai-menu" role="menu" aria-label="Assistant options">
+
+      <strong>Choose color</strong>
+
+      <div class="ai-color-grid" id="bscpe-ai-color-grid"></div>
+
+    </div>
+
+  </div>
+
+  <div class="ai-chat-log" id="bscpe-ai-messages" aria-live="polite" aria-relevant="additions"></div>
+
+  <div class="ai-chat-quick">
+
+    <button type="button" data-ai-ask="Where is CodePlay?">CodePlay</button>
+
+    <button type="button" data-ai-ask="Show games">Games</button>
+
+    <button type="button" data-ai-ask="Show exams">Exams</button>
+
+    <button type="button" data-ai-ask="Who developed BSCPE Hub?">Developer</button>
+    <button type="button" data-ai-ask="Be my study tutor. Teach me a topic in simple steps, give one example, then make a short practice quiz.">Study tutor</button>
+    <button type="button" id="bscpe-ai-handsfree" aria-pressed="false" title="Enable hands-free wake-word listening">Hey Ultron: Off</button>
+    <button type="button" id="bscpe-ai-speaker-toggle" aria-pressed="false" title="Speak Ultron's replies aloud">Speaker: Off</button>
+
+  </div>
+
+  <form class="ai-chat-form" id="bscpe-ai-form">
+
+    <label class="sr-only" for="bscpe-ai-input">Message Holo Assistant</label>
+
+    <input id="bscpe-ai-input" type="text" autocomplete="off" maxlength="600" placeholder="Type or record a voice message…" required>
+
+    <button class="ai-mic-btn" id="bscpe-ai-mic" type="button" aria-label="Record voice message" title="Record voice message">
+
+      <svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></svg>
+
+    </button>
+
+    <button class="ai-send-btn" id="bscpe-ai-send" type="submit" aria-label="Send message" title="Send message">
+
+      <svg viewBox="0 0 24 24"><path d="M3 12 20 4l-4 16-4.5-5L3 12Z"/><path d="M20 4 11.5 15"/></svg>
+
+    </button>
+
+  </form>
+
+  <!-- Capri's small pencil + voice controls. The existing Capri script wires these buttons. -->
+  <div class="capri-mini-controls" id="capri-mini-controls" aria-label="Capri quick controls">
+    <button class="capri-mini-edit" id="capri-mini-edit" type="button" aria-label="Type a message to Capri" title="Type to Capri" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 17-1 3 4-1L19 8l-4-4L5 17Z"/><path d="m13 6 4 4"/></svg>
+    </button>
+    <span class="capri-mini-divider" aria-hidden="true"></span>
+    <button class="capri-mini-voice" id="capri-mini-voice" type="button" aria-label="Record a voice message to Capri" title="Talk to Capri" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 3v18M15 8v8M19 5v14M23 10v4"/></svg>
+    </button>
+  </div>
+
+  <p class="ai-chat-hint" id="bscpe-ai-status">Ask about this website or its developer · Tap the mic to speak.</p>
+
+</section>
+<script src="ai-assistant.js?v=20" defer></script>
+</body>
+</html>

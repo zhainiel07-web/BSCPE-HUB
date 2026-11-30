@@ -1,0 +1,3233 @@
+
+<!DOCTYPE html>
+<html lang="en" data-bscpe-login-page>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111816">
+  <meta name="description" content="Welcome to BSCPE Hub.">
+  <title>Login — BSCPE HUB</title>
+  <!-- Standard login with direct redirect after successful authentication -->
+
+  <script src="bscpe-local.js?v=login-animation-20261023-fix"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem("bscpeTheme") === "light"
+          ? "light" : "dark";
+    } catch {}
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070909;
+      --surface: #19221f;
+      --text: #eef4f1;
+      --muted: #a6b7af;
+      --line: #65efda26;
+      --accent: #65efda;
+      --display: "Space Grotesk", sans-serif;
+      --duration: 2400ms;
+      --slide: cubic-bezier(.76, 0, .24, 1);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef5f1;
+      --surface: #ffffff;
+      --text: #0a1410;
+      --muted: #496157;
+      --line: #10221b28;
+      --accent: #087b65;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(
+          ellipse at 50% 45%,
+          #65efda08,
+          transparent 65%
+        ),
+        var(--bg);
+      color: var(--text);
+      font: 400 14px/1.6 "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: .65;
+    }
+
+    svg {
+      display: block;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* HEADER */
+
+    .site-header {
+      width: min(100%, 1100px);
+      margin-inline: auto;
+      padding: 24px 24px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 14px/1 var(--display);
+      letter-spacing: .06em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .brand-mark img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      font-size: 21px;
+      transition: .2s;
+    }
+
+    .theme-toggle:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 20px 24px 30px;
+    }
+
+    .auth-wrap {
+      width: min(100%, 980px);
+    }
+
+    /* LOGIN / REGISTER CARD */
+
+    .auth-card {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: 660px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: 0 28px 80px #0003;
+      animation: card-enter .55s ease both;
+    }
+
+    .form-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      padding: 45px clamp(24px, 4.5vw, 58px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+      transition:
+        transform var(--duration) var(--slide),
+        opacity .24s ease .16s;
+    }
+
+    .sign-in {
+      z-index: 2;
+    }
+
+    .sign-up {
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .auth-card.is-register .sign-in {
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .auth-card.is-register .sign-up {
+      transform: translateX(100%);
+      opacity: 1;
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    .auth-card.is-switching .form-panel:not([inert]) > *,
+    .auth-card.is-switching .cover-copy:not([inert]) > * {
+      animation: content-enter .48s ease .18s both;
+    }
+
+    h1,
+    h2 {
+      font-family: var(--display);
+    }
+
+    .form-title {
+      font-size: clamp(27px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: -.05em;
+      line-height: 1.1;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    fieldset {
+      border: 0;
+      min-width: 0;
+    }
+
+    .fields {
+      display: grid;
+      gap: 16px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .field {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .field::placeholder {
+      color: var(--muted);
+      opacity: 1;
+      font-size: 13px;
+    }
+
+    .field:focus {
+      border-color: var(--accent);
+    }
+
+    .password-field {
+      padding-right: 49px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 3px;
+      top: 2px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+    }
+
+    .password-toggle svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+    }
+
+    .password-toggle:hover,
+    .password-toggle[aria-pressed="true"] {
+      color: var(--accent);
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .remember input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .remember-help {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .text-button {
+      min-height: 44px;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .text-button:hover {
+      color: var(--accent);
+    }
+
+    .primary,
+    .ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 11px 25px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: 600 12px/1.5 "Inter", sans-serif;
+      letter-spacing: .12em;
+      transition:
+        transform .16s,
+        background .2s,
+        border-color .2s;
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 13px;
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .primary:hover {
+      background: var(--text);
+    }
+
+    .primary:active,
+    .ghost:active {
+      transform: scale(.97);
+    }
+
+    .sign-up .primary {
+      margin-top: 6px;
+    }
+
+    .status {
+      min-height: 21px;
+      margin-top: 10px;
+      color: var(--accent);
+      font-size: 12px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .social-title {
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      margin: 17px 0 12px;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .social {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font: 700 16px/1 "Inter", sans-serif;
+      transition: .2s;
+    }
+
+    .social small {
+      font-size: 12px;
+    }
+
+    .social:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .code-link {
+      display: block;
+      margin: 3px auto 0;
+      color: var(--accent);
+    }
+
+    /* SLIDING VIDEO BANNER */
+
+    .cover {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      z-index: 10;
+      overflow: hidden;
+      isolation: isolate;
+      background: radial-gradient(
+        ellipse at top left,
+        #326e62,
+        #111816 85%
+      );
+      color: white;
+      transition: transform var(--duration) var(--slide);
+    }
+
+    .auth-card.is-register .cover {
+      transform: translateX(-100%);
+    }
+
+    /*
+      TWO-PLAYER VIDEO SYSTEM
+
+      Only one video is visible at a time.
+      The next video is preloaded underneath.
+      This avoids reloading the visible player
+      whenever its playback reaches the end.
+    */
+
+    .cover-media {
+      position: absolute;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
+      z-index: 0;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 0;
+      transform: translate3d(-1.5%, 0, 0);
+      transition: transform var(--duration) var(--slide);
+    }
+
+    .cover-media.is-active {
+      opacity: 1;
+    }
+
+    .auth-card.is-register .cover-media {
+      transform: translate3d(1.5%, 0, 0);
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        #11181645,
+        #1118168f 55%,
+        #11181675
+      );
+    }
+
+    .cover-copy {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      padding: 45px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition:
+        transform var(--duration) var(--slide),
+        opacity .32s ease .12s;
+    }
+
+    .cover-copy h2 {
+      font-size: clamp(32px, 4.2vw, 47px);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -.055em;
+      text-shadow: 0 2px 20px #0005;
+    }
+
+    .cover-copy p {
+      max-width: 290px;
+      margin-top: 24px;
+      color: #f5f5f5e6;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .ghost {
+      min-width: 225px;
+      max-width: 100%;
+      margin-top: 35px;
+      border-color: #f5f5f5a6;
+      background: #ffffff08;
+      color: white;
+    }
+
+    .ghost:hover {
+      background: #ffffff15;
+      border-color: white;
+    }
+
+    .hello-copy {
+      transform: translateX(-35%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .auth-card.is-register .journey-copy {
+      transform: translateX(35%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .auth-card.is-register .hello-copy {
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* SPEAKER BUTTON */
+
+    .sound-toggle {
+      position: absolute;
+      z-index: 20;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff70;
+      border-radius: 50%;
+      background: #1118168c;
+      color: white;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition:
+        background .2s,
+        transform .2s,
+        border-color .2s;
+    }
+
+    .sound-toggle:hover {
+      background: #111816d9;
+      border-color: white;
+      transform: scale(1.06);
+    }
+
+    .sound-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sound-toggle .sound-on,
+    .sound-toggle[aria-pressed="true"] .sound-off {
+      display: none;
+    }
+
+    .sound-toggle[aria-pressed="true"] .sound-on {
+      display: block;
+    }
+
+    /* VIDEO ERROR MESSAGE */
+
+    .video-notice {
+      position: absolute;
+      z-index: 15;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid #eef4f130;
+      border-radius: 12px;
+      background: #111816e8;
+      color: white;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .video-notice button {
+      color: #65efda;
+    }
+
+    .demo-note {
+      max-width: 620px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .demo-note strong {
+      color: var(--text);
+    }
+
+    .page-footer {
+      padding: 0 24px 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .setup-note {
+      margin-bottom: 16px;
+      padding: 13px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    /* ACCOUNT APPROVAL */
+
+    .approval-panel {
+      max-width: 560px;
+      margin: auto;
+      padding: 35px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .approval-panel h2 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .approval-panel > p {
+      margin: 12px 0;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .approval-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .approval-actions .primary {
+      width: auto;
+      margin: 0;
+    }
+
+    /* AUTHENTICATION DIALOGS */
+
+    .auth-dialog {
+      width: min(440px, calc(100% - 28px));
+      max-height: calc(100dvh - 28px);
+      margin: auto;
+      padding: 32px 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      overflow: auto;
+    }
+
+    .auth-dialog::backdrop {
+      background: #000b;
+      backdrop-filter: blur(7px);
+    }
+
+    .auth-dialog h2 {
+      font-size: 27px;
+      letter-spacing: -.04em;
+      line-height: 1.2;
+      margin: 8px 22px 24px 0;
+    }
+
+    .auth-dialog label {
+      display: block;
+      font-size: 13px;
+      margin: 18px 0 7px;
+      color: var(--muted);
+    }
+
+    .dialog-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 24px;
+    }
+
+    /* ANIMATIONS */
+
+    @keyframes card-enter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(.99);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes content-enter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 640px) {
+      .site-header {
+        padding: 20px;
+      }
+
+      .brand {
+        font-size: 12px;
+      }
+
+      main {
+        padding: 18px 12px 24px;
+      }
+
+      .auth-card {
+        height: 920px;
+        border-radius: 20px;
+        box-shadow: none;
+      }
+
+      .form-panel {
+        width: 100%;
+        height: 62%;
+        padding: 24px clamp(22px, 8vw, 46px);
+      }
+
+      .form-title {
+        font-size: 30px;
+        margin-bottom: 18px;
+      }
+
+      .fields {
+        gap: 12px;
+      }
+
+      .field {
+        min-height: 46px;
+      }
+
+      .primary {
+        min-height: 44px;
+        margin-top: 6px;
+      }
+
+      .social-title {
+        margin-top: 9px;
+        margin-bottom: 10px;
+      }
+
+      .cover {
+        left: 0;
+        top: 62%;
+        width: 100%;
+        height: 38%;
+      }
+
+      .cover-copy {
+        padding: 25px;
+      }
+
+      .cover-copy h2 {
+        font-size: 35px;
+      }
+
+      .cover-copy p {
+        margin-top: 12px;
+        max-width: 265px;
+      }
+
+      .ghost {
+        min-width: 200px;
+        min-height: 44px;
+        margin-top: 20px;
+      }
+
+      .sound-toggle {
+        top: 12px;
+        right: 12px;
+        width: 38px;
+        height: 38px;
+      }
+
+      .auth-card.is-register .sign-in,
+      .auth-card.is-register .sign-up {
+        transform: translateY(61.290323%);
+      }
+
+      .auth-card.is-register .cover {
+        transform: translateY(-163.157895%);
+      }
+
+      .hello-copy {
+        transform: translateY(-30%);
+      }
+
+      .auth-card.is-register .journey-copy {
+        transform: translateY(30%);
+      }
+
+      .auth-card.is-register .hello-copy {
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+/* Banner settings menu */
+.banner-tools{position:absolute;z-index:30;right:18px;top:18px}
+.banner-menu-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff70;background:#111816a8;color:#fff;font-size:23px;line-height:1;backdrop-filter:blur(10px)}
+.banner-menu-btn:hover,.banner-menu-btn[aria-expanded="true"]{border-color:#65efda;color:#65efda}
+.banner-menu{position:absolute;top:52px;right:0;width:min(270px,calc(100vw - 45px));padding:12px;border:1px solid #ffffff3a;border-radius:15px;background:#13221feF;color:white;box-shadow:0 16px 50px #0008;backdrop-filter:blur(24px)}
+.banner-menu-title{font-size:10px;font-weight:700;letter-spacing:.13em;color:#b8cec6;margin:3px 8px 9px}
+.banner-menu button,.banner-menu label{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;text-align:left;border:0;border-radius:9px;background:transparent;color:white;font:500 12px/1.4 Inter,sans-serif;cursor:pointer}
+.banner-menu button:hover,.banner-menu label:hover{background:#ffffff16;color:#65efda}
+.banner-menu small{display:block;font-size:10px;color:#bac9c4;padding:8px 10px 2px;line-height:1.5}
+.banner-menu .divider{height:1px;background:#ffffff26;margin:7px}
+.banner-tools .sound-toggle{position:static!important;display:flex;width:auto;height:auto;border:0;border-radius:0;background:transparent;backdrop-filter:none;transform:none!important}
+.banner-tools .sound-toggle:hover{border:0;background:transparent}
+.banner-tools .sound-toggle:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:640px){.banner-menu{max-height:238px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+
+.cover-media.custom-picture{inset:0;width:100%;height:100%;transform:none!important;object-fit:cover;z-index:0;opacity:1!important;pointer-events:none}
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+
+  <header class="site-header">
+    <span class="brand" aria-label="BSCPE Hub">
+      <span class="brand-mark">
+        <span aria-hidden="true">&lt;/&gt;</span>
+        <img src="image/ccte logo.jpg" id="brandLogo" alt="">
+      </span>
+
+      <span>
+        BSCPE HUB<span class="accent">.</span>
+      </span>
+    </span>
+
+    <button
+      class="theme-toggle"
+      id="themeToggle"
+      type="button"
+      aria-label="Switch theme"
+    >☼</button>
+  </header>
+
+  <main>
+    <div class="auth-wrap">
+
+      <noscript>
+        <p class="setup-note">
+          JavaScript is required for this page.
+        </p>
+      </noscript>
+
+      <p
+        class="setup-note"
+        id="setupNote"
+        role="status"
+        hidden
+      ></p>
+
+      <!-- ACCOUNT APPROVAL -->
+
+      <section
+        class="approval-panel"
+        id="approvalPanel"
+        hidden
+      >
+        <h2>
+          Your sign-in needs attention
+          <span class="accent">.</span>
+        </h2>
+
+        <p id="approvalEmail"></p>
+
+        <p>
+          Confirm your email, then try signing in again.
+          If the problem continues, contact support.
+        </p>
+
+        <p
+          class="status"
+          id="approvalStatus"
+          role="status"
+        ></p>
+
+        <div class="approval-actions">
+          <button
+            class="primary"
+            id="approvalRetry"
+            type="button"
+          >Try again</button>
+
+          <button
+            class="text-button"
+            id="approvalLogout"
+            type="button"
+          >Sign out</button>
+        </div>
+      </section>
+
+      <!-- LOGIN AND REGISTER CARD -->
+
+      <div class="auth-card" id="authCard">
+
+        <!-- LOGIN FORM -->
+
+        <section
+          class="form-panel sign-in"
+          id="loginPanel"
+          aria-labelledby="loginTitle"
+        >
+          <h1 class="form-title" id="loginTitle">
+            Login here<span class="accent">.</span>
+          </h1>
+
+          <form id="loginForm" novalidate>
+            <fieldset id="loginFields">
+
+              <div class="fields">
+
+                <div>
+                  <label
+                    class="sr-only"
+                    for="loginEmail"
+                  >Email</label>
+
+                  <input
+                    class="field"
+                    id="loginEmail"
+                    name="email"
+                    type="email"
+                    placeholder="Email"
+                    autocomplete="email"
+                    maxlength="254"
+                    required
+                  >
+                </div>
+
+                <div class="input-wrap">
+                  <label
+                    class="sr-only"
+                    for="loginPassword"
+                  >Password</label>
+
+                  <input
+                    class="field password-field"
+                    id="loginPassword"
+                    name="password"
+                    type="password"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    maxlength="128"
+                    required
+                  >
+
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-password="loginPassword"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+
+              </div>
+
+              <div class="options">
+                <label class="remember">
+                  <input
+                    type="checkbox"
+                    id="rememberMe"
+                    aria-describedby="rememberHelp"
+                  >
+                  Remember me
+                </label>
+
+                <button
+                  class="text-button"
+                  id="forgotPassword"
+                  type="button"
+                >Forgot password?</button>
+              </div>
+
+              <p
+                class="remember-help"
+                id="rememberHelp"
+              >Sign in for this tab only.</p>
+
+              <button
+                class="primary"
+                id="loginButton"
+                type="submit"
+              >Login</button>
+            </fieldset>
+
+            <p
+              class="status"
+              id="loginStatus"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+
+          <button
+            class="text-button code-link"
+            id="openCode"
+            type="button"
+          >Sign in with an email code</button>
+
+          <p class="social-title">
+            Or continue with
+          </p>
+
+          <div
+            class="socials"
+            aria-label="Social sign-in"
+          >
+            <button
+              class="social"
+              type="button"
+              data-provider="facebook"
+              aria-label="Continue with Facebook"
+            >f</button>
+
+            <button
+              class="social"
+              type="button"
+              data-provider="google"
+              aria-label="Continue with Google"
+            >G</button>
+
+            <button
+              class="social"
+              type="button"
+              data-provider="linkedin_oidc"
+              aria-label="Continue with LinkedIn"
+            ><small>in</small></button>
+          </div>
+        </section>
+
+        <!-- REGISTER FORM -->
+
+        <section
+          class="form-panel sign-up"
+          id="registerPanel"
+          aria-labelledby="registerTitle"
+          aria-hidden="true"
+          inert
+        >
+          <h2 class="form-title" id="registerTitle">
+            Register here<span class="accent">.</span>
+          </h2>
+
+          <form id="registerForm" novalidate>
+            <fieldset id="registerFields" disabled>
+
+              <div class="fields">
+
+                <div>
+                  <label
+                    class="sr-only"
+                    for="registerName"
+                  >Name</label>
+
+                  <input
+                    class="field"
+                    id="registerName"
+                    name="name"
+                    type="text"
+                    placeholder="Name"
+                    autocomplete="name"
+                    maxlength="80"
+                    required
+                  >
+                </div>
+
+                <div>
+                  <label
+                    class="sr-only"
+                    for="registerEmail"
+                  >Email</label>
+
+                  <input
+                    class="field"
+                    id="registerEmail"
+                    name="email"
+                    type="email"
+                    placeholder="Email"
+                    autocomplete="email"
+                    maxlength="254"
+                    required
+                  >
+                </div>
+
+                <div class="input-wrap">
+                  <label
+                    class="sr-only"
+                    for="registerPassword"
+                  >Password</label>
+
+                  <input
+                    class="field password-field"
+                    id="registerPassword"
+                    name="password"
+                    type="password"
+                    placeholder="Password — 6+ characters"
+                    autocomplete="new-password"
+                    minlength="6"
+                    maxlength="128"
+                    required
+                  >
+
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-password="registerPassword"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+
+              </div>
+
+              <div class="options">
+                <label class="remember">
+                  <input
+                    type="checkbox"
+                    id="registerRememberMe"
+                  >
+                  Remember me
+                </label>
+              </div>
+
+              <p
+                class="remember-help"
+                id="registerRememberHelp"
+              >Sign in for this tab only.</p>
+
+              <button
+                class="primary"
+                id="registerButton"
+                type="submit"
+              >Register</button>
+            </fieldset>
+
+            <p
+              class="status"
+              id="registerStatus"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+
+          <p class="social-title">
+            Or continue with
+          </p>
+
+          <div
+            class="socials"
+            aria-label="Social sign-in"
+          >
+            <button
+              class="social"
+              type="button"
+              data-provider="facebook"
+              aria-label="Continue with Facebook"
+            >f</button>
+
+            <button
+              class="social"
+              type="button"
+              data-provider="google"
+              aria-label="Continue with Google"
+            >G</button>
+
+            <button
+              class="social"
+              type="button"
+              data-provider="linkedin_oidc"
+              aria-label="Continue with LinkedIn"
+            ><small>in</small></button>
+          </div>
+        </section>
+
+        <!-- SEAMLESS VIDEO BANNER -->
+
+        <div class="cover" id="slidingCover">
+
+          <!-- FIRST VIDEO -->
+
+          <video
+            class="cover-media is-active"
+            id="loginBanner"
+            src="video/banner.mp4"
+            autoplay
+            muted
+            playsinline
+            preload="auto"
+            disablepictureinpicture
+            disableremoteplayback
+            controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+            aria-hidden="true"
+            tabindex="-1"
+          ></video>
+
+          <!-- SECOND PRELOADED VIDEO -->
+
+          <video
+            class="cover-media"
+            id="nextBanner"
+            src="video/banner.mp4"
+            muted
+            playsinline
+            preload="auto"
+            disablepictureinpicture
+            disableremoteplayback
+            controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+            aria-hidden="true"
+            tabindex="-1"
+          ></video>
+
+          <!-- Banner settings: original background, uploads and sound -->
+          <div class="banner-tools" id="bannerTools">
+            <button class="banner-menu-btn" id="bannerMenuButton" type="button" aria-label="Banner settings" aria-controls="bannerMenu" aria-expanded="false" title="Banner settings">⋯</button>
+            <div class="banner-menu" id="bannerMenu" hidden>
+              <p class="banner-menu-title">BANNER SETTINGS</p>
+              <button id="defaultBannerButton" type="button">▣ &nbsp; Default background</button>
+              <label for="bannerUpload">▧ &nbsp; Upload photo or video</label>
+              <input type="file" id="bannerUpload" accept="image/*,video/mp4,video/webm,video/ogg" hidden>
+              <div class="divider"></div>
+              <button class="sound-toggle" id="soundToggle" type="button" aria-label="Turn video sound on" aria-pressed="false" title="Toggle banner audio">
+                <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+                <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>
+                <span id="soundSettingText">Turn sound on</span>
+              </button>
+              <small id="bannerSaveStatus" role="status" aria-live="polite">Loading saved background...</small>
+            </div>
+          </div>
+          <img id="customBannerImage" class="cover-media custom-picture" alt="Custom banner background" hidden>
+
+          <!-- REGISTER SIDE -->
+
+          <div
+            class="cover-copy journey-copy"
+            id="journeyCopy"
+          >
+            <h2>
+              Start your<br>journey now
+            </h2>
+
+            <p>
+              If you don't have an account yet,
+              join us and start your journey.
+            </p>
+
+            <button
+              class="ghost"
+              type="button"
+              data-mode="register"
+            >Register</button>
+          </div>
+
+          <!-- LOGIN SIDE -->
+
+          <div
+            class="cover-copy hello-copy"
+            id="helloCopy"
+            aria-hidden="true"
+            inert
+          >
+            <h2>
+              Hello<br>friends
+            </h2>
+
+            <p>
+              If you already have an account,
+              login here and have fun.
+            </p>
+
+            <button
+              class="ghost"
+              type="button"
+              data-mode="login"
+            >Login</button>
+          </div>
+
+          <!-- VIDEO ERROR -->
+
+          <div
+            class="video-notice"
+            id="videoNotice"
+            hidden
+          >
+            <p
+              id="videoMessage"
+              role="status"
+              aria-live="polite"
+            ></p>
+
+            <button
+              class="text-button"
+              id="retryVideo"
+              type="button"
+            >Retry video</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- INFORMATION BELOW CARD -->
+
+      <p class="demo-note" id="authNote">
+        <strong>Everyone is welcome.</strong>
+        Sign in with Facebook, Google (Gmail), LinkedIn,
+        or your email. New email accounts must confirm
+        their address before signing in.
+      </p>
+
+    </div>
+  </main>
+
+  <!-- EMAIL CODE DIALOG -->
+
+  <dialog
+    class="auth-dialog"
+    id="codeModal"
+    aria-labelledby="codeTitle"
+  >
+    <button
+      class="dialog-close"
+      type="button"
+      data-close-dialog
+      aria-label="Close email code dialog"
+    >×</button>
+
+    <h2 id="codeTitle">
+      Sign in with a code
+      <span class="accent">.</span>
+    </h2>
+
+    <form id="codeRequestForm">
+      <label for="codeEmail">
+        Your account email
+      </label>
+
+      <input
+        class="field"
+        id="codeEmail"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        required
+      >
+
+      <button
+        class="primary"
+        id="sendCodeButton"
+        type="submit"
+      >Send code</button>
+    </form>
+
+    <form id="codeVerifyForm" hidden>
+      <label for="emailCode">
+        Email code
+      </label>
+
+      <input
+        class="field"
+        id="emailCode"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        pattern="[0-9]{6,10}"
+        minlength="6"
+        maxlength="10"
+        required
+      >
+
+      <button class="primary" type="submit">
+        Verify and continue
+      </button>
+    </form>
+
+    <p
+      class="status"
+      id="codeStatus"
+      role="status"
+      aria-live="polite"
+    ></p>
+  </dialog>
+
+  <!-- RESET PASSWORD DIALOG -->
+
+  <dialog
+    class="auth-dialog"
+    id="resetModal"
+    aria-labelledby="resetTitle"
+  >
+    <button
+      class="dialog-close"
+      type="button"
+      data-close-dialog
+      aria-label="Close password reset"
+    >×</button>
+
+    <h2 id="resetTitle">
+      Reset your password
+      <span class="accent">.</span>
+    </h2>
+
+    <form id="resetForm">
+      <label for="resetEmail">
+        Your account email
+      </label>
+
+      <input
+        class="field"
+        id="resetEmail"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        required
+      >
+
+      <button
+        class="primary"
+        type="submit"
+      >Send reset link</button>
+    </form>
+
+    <p
+      class="status"
+      id="resetStatus"
+      role="status"
+      aria-live="polite"
+    ></p>
+  </dialog>
+
+  <!-- PASSWORD RECOVERY DIALOG -->
+
+  <dialog
+    class="auth-dialog"
+    id="recoveryModal"
+    aria-labelledby="recoveryTitle"
+  >
+    <h2 id="recoveryTitle">
+      Choose a new password
+      <span class="accent">.</span>
+    </h2>
+
+    <form id="recoveryForm">
+      <label for="newPassword">
+        New password — at least 6 characters
+      </label>
+
+      <input
+        class="field"
+        id="newPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="6"
+        maxlength="128"
+        required
+      >
+
+      <label for="confirmPassword">
+        Confirm your new password
+      </label>
+
+      <input
+        class="field"
+        id="confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="6"
+        maxlength="128"
+        required
+      >
+
+      <button class="primary" type="submit">
+        Save password
+      </button>
+    </form>
+
+    <button
+      class="text-button"
+      id="recoveryCancel"
+      type="button"
+    >Cancel and sign out</button>
+
+    <p
+      class="status"
+      id="recoveryStatus"
+      role="status"
+      aria-live="polite"
+    ></p>
+  </dialog>
+
+  <!-- FOOTER -->
+
+  <footer class="page-footer">
+    © <span id="year"></span>
+    BSCPE Hub · Lipa City Colleges
+  </footer>
+
+  <script>
+    /* ========================================
+       SEAMLESS VIDEO LOOP
+
+       TWO PRELOADED VIDEO PLAYERS
+
+       The next video starts quietly before
+       the previous video reaches its end.
+
+       At the final frame, the visible player
+       switches immediately.
+
+       No loading screen.
+       No repeated video.load() at each loop.
+       No six-second restart delay.
+       ======================================== */
+
+    (() => {
+      "use strict";
+
+      // Custom photos and videos are kept in this browser using IndexedDB.
+      // The default video is shown only if no custom background is saved.
+      const menuButton = document.getElementById("bannerMenuButton");
+      const menu = document.getElementById("bannerMenu");
+      const upload = document.getElementById("bannerUpload");
+      const picture = document.getElementById("customBannerImage");
+      const defaultButton = document.getElementById("defaultBannerButton");
+      const saveStatus = document.getElementById("bannerSaveStatus");
+      let customVideoURL = null;
+      let customImageURL = null;
+      let customKind = "default";
+      let choiceVersion = 0;
+      let saving = Promise.resolve();
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error("Persistent browser storage is unavailable."));
+            return;
+          }
+          const request = indexedDB.open("bscpe-login-banner", 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains("settings")) {
+              request.result.createObjectStore("settings");
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => reject(new Error("Banner storage is blocked by another tab."));
+        });
+      }
+
+      async function storeBanner(blob) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("settings", "readwrite");
+          const store = tx.objectStore("settings");
+          if (blob) store.put(blob, "banner");
+          else store.delete("banner");
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+          tx.onabort = () => { db.close(); reject(tx.error || new Error("Storage aborted")); };
+        });
+      }
+
+      async function loadBanner() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("settings", "readonly");
+          const request = tx.objectStore("settings").get("banner");
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          tx.oncomplete = () => db.close();
+          tx.onabort = () => db.close();
+        });
+      }
+
+      // Keep writes in order if a person uploads or resets quickly.
+      function queueSave(blob) {
+        saving = saving.catch(() => {}).then(() => storeBanner(blob));
+        return saving;
+      }
+
+      function toggleMenu(show) {
+        menu.hidden = !show;
+        menuButton.setAttribute("aria-expanded", String(show));
+      }
+      menuButton.addEventListener("click", () => toggleMenu(menu.hidden));
+      document.addEventListener("pointerdown", event => {
+        if (!document.getElementById("bannerTools").contains(event.target)) toggleMenu(false);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") toggleMenu(false);
+      });
+
+      function setCustom(blob) {
+        if (customVideoURL) URL.revokeObjectURL(customVideoURL);
+        if (customImageURL) URL.revokeObjectURL(customImageURL);
+        customVideoURL = customImageURL = null;
+        primed = false;
+        swapping = false;
+        if (!blob) {
+          customKind = "default";
+          picture.hidden = true;
+          picture.removeAttribute("src");
+          soundButton.disabled = false;
+          videos.forEach((video, i) => {
+            video.pause();
+            video.src = "video/banner.mp4";
+            video.load();
+            video.classList.toggle("is-active", i === 0);
+          });
+          activeIndex = 0;
+          playCurrent();
+          return;
+        }
+        if (blob.type.startsWith("image/")) {
+          customKind = "image";
+          customImageURL = URL.createObjectURL(blob);
+          picture.src = customImageURL;
+          picture.hidden = false;
+          soundButton.disabled = true;
+          videos.forEach(video => {
+            video.pause();
+            video.classList.remove("is-active");
+          });
+        } else if (blob.type.startsWith("video/")) {
+          customKind = "video";
+          picture.hidden = true;
+          soundButton.disabled = false;
+          customVideoURL = URL.createObjectURL(blob);
+          videos.forEach((video, i) => {
+            video.pause();
+            video.src = customVideoURL;
+            video.load();
+            video.classList.toggle("is-active", i === 0);
+          });
+          activeIndex = 0;
+          playCurrent();
+        }
+      }
+
+      function describeSaved(blob) {
+        return blob.type.startsWith("image/") ? "photo" : "video";
+      }
+
+      // Restore the LAST successfully saved selection on each page load.
+      // A late restore must never replace a newer selection.
+      const restoreVersion = choiceVersion;
+      loadBanner().then(blob => {
+        if (choiceVersion !== restoreVersion) return;
+        if (blob instanceof Blob && blob.size > 0 && /^(image|video)\//.test(blob.type)) {
+          setCustom(blob);
+          saveStatus.textContent = "Your saved " + describeSaved(blob) + " is active. It stays until you change it.";
+        } else {
+          saveStatus.textContent = "Using your default background. Upload a photo or video to replace it.";
+        }
+      }).catch(() => {
+        if (choiceVersion === restoreVersion) {
+          saveStatus.textContent = "Storage is unavailable. Enable site storage to remember uploads.";
+        }
+      });
+
+      upload.addEventListener("change", async () => {
+        const file = upload.files?.[0];
+        upload.value = "";
+        if (!file) return;
+        if (!/^(image|video)\//.test(file.type)) {
+          saveStatus.textContent = "Choose a valid photo or video file.";
+          return;
+        }
+        const version = ++choiceVersion;
+        setCustom(file);
+        toggleMenu(false);
+        saveStatus.textContent = "Saving your " + describeSaved(file) + "...";
+        try {
+          await queueSave(file);
+          if (version !== choiceVersion) return;
+          saveStatus.textContent = "Saved! Your " + describeSaved(file) + " will stay until you change it.";
+          // Ask for durable storage when supported, to lower eviction risk.
+          navigator.storage?.persist?.().catch(() => {});
+        } catch (cause) {
+          if (version !== choiceVersion) return;
+          saveStatus.textContent = "Could not save this file. Try a smaller video or allow website storage.";
+          alert("The background is showing, but it could not be saved in this browser. Please allow site storage or use a smaller video.");
+        }
+      });
+
+      defaultButton.addEventListener("click", async () => {
+        const version = ++choiceVersion;
+        setCustom(null);
+        toggleMenu(false);
+        saveStatus.textContent = "Saving default background...";
+        try {
+          await queueSave(null);
+          if (version === choiceVersion) {
+            saveStatus.textContent = "Default background saved. It will stay selected.";
+          }
+        } catch {
+          if (version === choiceVersion) {
+            saveStatus.textContent = "Could not save the default selection. Check site storage.";
+          }
+        }
+      });
+      const videos = [
+        document.getElementById("loginBanner"),
+        document.getElementById("nextBanner")
+      ];
+
+      const soundButton =
+        document.getElementById("soundToggle");
+
+      const notice =
+        document.getElementById("videoNotice");
+
+      const noticeText =
+        document.getElementById("videoMessage");
+
+      const retryButton =
+        document.getElementById("retryVideo");
+
+      let activeIndex = 0;
+      let soundOn = false;
+      let primed = false;
+      let swapping = false;
+
+      let lastTime = 0;
+      let lastProgress = performance.now();
+      let lastRecovery = 0;
+
+      /*
+       * Prepare the next video 0.35 seconds
+       * before the current video finishes.
+       *
+       * Switch near the last frame.
+       */
+
+      const WARM_UP_SECONDS = 0.35;
+      const CHANGEOVER_SECONDS = 0.035;
+
+      function active() {
+        return videos[activeIndex];
+      }
+
+      function standby() {
+        return videos[1 - activeIndex];
+      }
+
+      /* INITIAL VIDEO SETTINGS */
+
+      for (const player of videos) {
+        // JavaScript manages the loop by
+        // switching between the two videos.
+        player.loop = false;
+
+        player.controls = false;
+        player.playsInline = true;
+        player.preload = "auto";
+
+        player.defaultMuted = true;
+        player.muted = true;
+        player.volume = 1;
+      }
+
+      /* SPEAKER APPEARANCE */
+
+      function updateSoundButton() {
+        const label = soundOn
+          ? "Mute video sound"
+          : "Turn video sound on";
+
+        soundButton.setAttribute(
+          "aria-pressed",
+          String(soundOn)
+        );
+
+        soundButton.setAttribute(
+          "aria-label",
+          label
+        );
+
+        soundButton.title = label;
+        document.getElementById("soundSettingText").textContent = soundOn ? "Turn sound off" : "Turn sound on";
+      }
+
+      /* VIDEO STATUS */
+
+      function showNotice(text) {
+        noticeText.textContent = text;
+        retryButton.textContent = "Retry video";
+        notice.hidden = customKind === "image";
+      }
+
+      /* PLAY CURRENT VIDEO */
+
+      function playCurrent() {
+        if (document.hidden || customKind === "image") return;
+        if (active().error) return;
+
+        const player = active();
+
+        if (!player.paused && !player.ended) {
+          return;
+        }
+
+        const attempt = player.play();
+
+        if (!attempt) return;
+
+        attempt.catch(error => {
+          if (error.name === "AbortError") {
+            return;
+          }
+
+          if (error.name === "NotAllowedError") {
+            // Browser autoplay restrictions.
+            // Retry silently when sound is blocked.
+
+            player.muted = true;
+            soundOn = false;
+            updateSoundButton();
+
+            const again = player.play();
+
+            if (again) {
+              again.catch(() => {
+                showNotice(
+                  "Tap Retry video to start playback."
+                );
+              });
+            }
+
+            return;
+          }
+
+          showNotice(
+            "The banner was interrupted. Tap Retry video."
+          );
+        });
+      }
+
+      /* PREPARE NEXT VIDEO */
+
+      function prepareNext() {
+        if (customKind === "image" || primed) return;
+        if (customKind === "image" || swapping) return;
+        if (document.hidden) return;
+
+        const player = standby();
+
+        if (player.error) return;
+        if (player.readyState < 2) return;
+
+        primed = true;
+
+        // Keep standby player silent.
+        player.muted = true;
+
+        try {
+          player.currentTime = 0;
+        } catch (error) {}
+
+        /*
+         * The second video begins decoding
+         * while the current video completes.
+         *
+         * It remains invisible until swap.
+         */
+
+        const attempt = player.play();
+
+        if (attempt) {
+          attempt.catch(() => {
+            primed = false;
+          });
+        }
+      }
+
+      /* SEAMLESS CHANGEOVER */
+
+      function changeover() {
+        if (swapping) return;
+
+        swapping = true;
+
+        const old = active();
+        const next = standby();
+
+        /*
+         * If next video isn't ready,
+         * restart the current one as fallback.
+         */
+
+        if (
+          next.readyState < 2 ||
+          next.error
+        ) {
+          try {
+            old.currentTime = 0;
+          } catch (error) {
+            old.load();
+          }
+
+          primed = false;
+          swapping = false;
+          lastProgress = performance.now();
+
+          if (old.paused) {
+            playCurrent();
+          }
+
+          return;
+        }
+
+        /*
+         * Instantly show the next video.
+         * No CSS fade is applied.
+         */
+
+        next.classList.add("is-active");
+        old.classList.remove("is-active");
+
+        // Transfer the speaker setting.
+        next.muted = !soundOn;
+
+        // Switch active player.
+        activeIndex = 1 - activeIndex;
+
+        // Reset previous player for reuse.
+        old.muted = true;
+        old.pause();
+
+        try {
+          old.currentTime = 0;
+        } catch (error) {}
+
+        primed = false;
+        swapping = false;
+
+        lastTime = next.currentTime;
+        lastProgress = performance.now();
+
+        notice.hidden = true;
+
+        if (next.paused) {
+          playCurrent();
+        }
+      }
+
+      /* MUTE / UNMUTE VIDEO SOUND */
+
+      soundButton.addEventListener(
+        "click",
+        () => {
+          soundOn = !soundOn;
+
+          active().muted = !soundOn;
+          standby().muted = true;
+
+          updateSoundButton();
+          playCurrent();
+        }
+      );
+
+      /* VIDEO EVENTS */
+
+      for (const player of videos) {
+        player.addEventListener(
+          "ended",
+          () => {
+            if (player === active()) {
+              changeover();
+            }
+          }
+        );
+
+        player.addEventListener(
+          "error",
+          () => {
+            if (player === active() && customKind !== "image") {
+              showNotice(
+                "Cannot load the default banner. Check that its video file exists."
+              );
+            }
+          }
+        );
+
+        player.addEventListener(
+          "playing",
+          () => {
+            if (player === active()) {
+              notice.hidden = true;
+            }
+          }
+        );
+      }
+
+      /* RETRY VIDEO BUTTON */
+
+      retryButton.addEventListener(
+        "click",
+        () => {
+          const player = active();
+
+          if (player.error) {
+            player.load();
+          } else if (player.ended) {
+            try {
+              player.currentTime = 0;
+            } catch (error) {}
+          }
+
+          player.muted = !soundOn;
+          playCurrent();
+        }
+      );
+
+      /* MONITOR VIDEO PROGRESS */
+
+      function monitor(now) {
+        const player = active();
+
+        if (
+          !document.hidden &&
+          customKind !== "image" &&
+          !player.error
+        ) {
+          const duration = player.duration;
+          const position = player.currentTime;
+
+          /* Detect normal playback progress */
+
+          if (
+            Math.abs(position - lastTime) > 0.04
+          ) {
+            lastTime = position;
+            lastProgress = now;
+          }
+
+          if (
+            Number.isFinite(duration) &&
+            duration > 0
+          ) {
+            const remaining =
+              duration - position;
+
+            /*
+             * Prepare the next video slightly
+             * before the current one finishes.
+             */
+
+            if (
+              remaining <= WARM_UP_SECONDS &&
+              remaining > 0
+            ) {
+              prepareNext();
+            }
+
+            /*
+             * At approximately the last frame,
+             * switch to the already playing video.
+             *
+             * This prevents a visible delay
+             * caused by reloading the file.
+             */
+
+            if (
+              remaining <= CHANGEOVER_SECONDS &&
+              primed &&
+              !standby().paused
+            ) {
+              changeover();
+            }
+          }
+
+          /*
+           * Backup for genuine video freezes.
+           * This does not restart every loop.
+           */
+
+          if (
+            now - lastProgress > 8000 &&
+            now - lastRecovery > 8000
+          ) {
+            lastRecovery = now;
+
+            if (player.paused) {
+              playCurrent();
+            } else {
+              try {
+                player.currentTime =
+                  Math.max(
+                    0,
+                    player.currentTime - 0.1
+                  );
+              } catch (error) {}
+            }
+
+            lastProgress = now;
+          }
+        } else {
+          lastProgress = now;
+        }
+
+        requestAnimationFrame(monitor);
+      }
+
+      /* RESUME AFTER TAB SWITCHING */
+
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+          lastProgress = performance.now();
+
+          if (!document.hidden) {
+            playCurrent();
+          }
+        }
+      );
+
+      window.addEventListener(
+        "pageshow",
+        playCurrent
+      );
+
+      document.addEventListener(
+        "pointerdown",
+        playCurrent,
+        { passive: true }
+      );
+
+      document.addEventListener(
+        "keydown",
+        playCurrent
+      );
+
+      /* START THE VIDEO */
+
+      updateSoundButton();
+      playCurrent();
+      requestAnimationFrame(monitor);
+
+    })();
+
+    /* ========================================
+       LOGIN AND REGISTER AUTHENTICATION
+       ======================================== */
+
+    (() => {
+      "use strict";
+
+      const $ = id =>
+        document.getElementById(id);
+
+      const auth = window.BSCPEAuth;
+
+      const reduced = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+      let busy = false;
+      let registering = false;
+      let switchTimer;
+      let resendTimer;
+      let finishSwitch = () => {};
+      let codeEmail = "";
+      let resendUntil = 0;
+
+      $("year").textContent =
+        new Date().getFullYear();
+
+      /* CHECK AUTHENTICATION SCRIPT */
+
+      if (!auth) {
+        $("setupNote").hidden = false;
+        $("setupNote").textContent =
+          "Authentication script not found. Make sure bscpe-local.js is in the same folder.";
+        return;
+      }
+
+      /* LOGO */
+
+      const logo = $("brandLogo");
+
+      logo.addEventListener("error", () => {
+        logo.hidden = true;
+      });
+
+      if (
+        logo.complete &&
+        !logo.naturalWidth
+      ) {
+        logo.hidden = true;
+      }
+
+      /* REMEMBER ME */
+
+      function renderRemember() {
+        const checked = auth.rememberMe;
+
+        $("rememberMe").checked =
+          $("registerRememberMe").checked =
+            checked;
+
+        const hint = checked
+          ? "Stay signed in and remember my email."
+          : "Sign in for this tab only.";
+
+        $("rememberHelp").textContent =
+          $("registerRememberHelp").textContent =
+            hint;
+
+        if (
+          !$("loginEmail").value &&
+          auth.rememberedEmail
+        ) {
+          $("loginEmail").value =
+            auth.rememberedEmail;
+        }
+      }
+
+      for (const id of [
+        "rememberMe",
+        "registerRememberMe"
+      ]) {
+        $(id).addEventListener(
+          "change",
+          () => {
+            try {
+              auth.setRemember(
+                $(id).checked
+              );
+            } catch (cause) {
+              $(
+                registering
+                  ? "registerStatus"
+                  : "loginStatus"
+              ).textContent =
+                cause.message;
+            }
+
+            renderRemember();
+          }
+        );
+      }
+
+      window.addEventListener(
+        "bscpe:remember",
+        renderRemember
+      );
+
+      renderRemember();
+
+      /* DARK / LIGHT THEME */
+
+      function theme(value) {
+        document.documentElement.dataset.theme =
+          value;
+
+        $("themeToggle").textContent =
+          value === "light" ? "☾" : "☼";
+
+        $("themeToggle").setAttribute(
+          "aria-pressed",
+          String(value === "light")
+        );
+
+        $("themeToggle").setAttribute(
+          "aria-label",
+          `Switch to ${value === "light" ? "dark" : "light"} theme`
+        );
+      }
+
+      theme(
+        document.documentElement.dataset.theme === "light"
+          ? "light"
+          : "dark"
+      );
+
+      $("themeToggle").addEventListener(
+        "click",
+        () => {
+          const value =
+            document.documentElement.dataset.theme === "dark"
+              ? "light"
+              : "dark";
+
+          theme(value);
+
+          try {
+            localStorage.setItem(
+              "bscpeTheme",
+              value
+            );
+          } catch {}
+        }
+      );
+
+      window.addEventListener(
+        "storage",
+        event => {
+          if (event.key === "bscpeTheme") {
+            theme(
+              event.newValue === "light"
+                ? "light"
+                : "dark"
+            );
+          }
+        }
+      );
+
+      /* LOGIN / REGISTER SLIDING */
+
+      $("slidingCover").addEventListener(
+        "transitionend",
+        event => {
+          if (
+            event.target === $("slidingCover") &&
+            event.propertyName === "transform"
+          ) {
+            finishSwitch();
+          }
+        }
+      );
+
+      reduced.addEventListener(
+        "change",
+        () => {
+          if (reduced.matches) {
+            finishSwitch();
+          }
+        }
+      );
+
+      function setMode(
+        register,
+        focus = true
+      ) {
+        if (busy) return;
+
+        const changed =
+          registering !== register;
+
+        registering = register;
+
+        clearTimeout(switchTimer);
+
+        document.querySelectorAll(
+          "[data-password]"
+        ).forEach(button => {
+          $(
+            button.dataset.password
+          ).type = "password";
+
+          button.setAttribute(
+            "aria-pressed",
+            "false"
+          );
+
+          button.setAttribute(
+            "aria-label",
+            "Show password"
+          );
+        });
+
+        $("authCard").classList.toggle(
+          "is-switching",
+          changed && !reduced.matches
+        );
+
+        $("authCard").classList.toggle(
+          "is-register",
+          register
+        );
+
+        for (const [id, inactive] of [
+          ["loginPanel", register],
+          ["registerPanel", !register],
+          ["journeyCopy", register],
+          ["helloCopy", !register]
+        ]) {
+          $(id).setAttribute(
+            "aria-hidden",
+            String(inactive)
+          );
+
+          $(id).inert = inactive;
+        }
+
+        $("loginFields").disabled =
+          register;
+
+        $("registerFields").disabled =
+          !register;
+
+        document.title =
+          `${register ? "Register" : "Login"} — BSCPE HUB`;
+
+        finishSwitch = () => {
+          clearTimeout(switchTimer);
+
+          $("authCard").classList.remove(
+            "is-switching"
+          );
+
+          finishSwitch = () => {};
+
+          if (
+            focus &&
+            !document.activeElement?.closest(
+              ".form-panel:not([inert])"
+            )
+          ) {
+            $(
+              register
+                ? "registerName"
+                : "loginEmail"
+            ).focus({
+              preventScroll: true
+            });
+          }
+        };
+
+        if (
+          !changed ||
+          reduced.matches
+        ) {
+          finishSwitch();
+        } else {
+          const duration =
+            parseFloat(
+              getComputedStyle(
+                document.documentElement
+              ).getPropertyValue("--duration")
+            ) || 860;
+
+          switchTimer = setTimeout(
+            finishSwitch,
+            duration + 120
+          );
+        }
+      }
+
+      document.querySelectorAll(
+        "[data-mode]"
+      ).forEach(button => {
+        button.addEventListener(
+          "click",
+          () => {
+            setMode(
+              button.dataset.mode === "register"
+            );
+          }
+        );
+      });
+
+      /* PASSWORD VISIBILITY */
+
+      document.querySelectorAll(
+        "[data-password]"
+      ).forEach(button => {
+        button.addEventListener(
+          "click",
+          () => {
+            const input = $(
+              button.dataset.password
+            );
+
+            const visible =
+              input.type === "password";
+
+            input.type = visible
+              ? "text"
+              : "password";
+
+            button.setAttribute(
+              "aria-pressed",
+              String(visible)
+            );
+
+            button.setAttribute(
+              "aria-label",
+              visible
+                ? "Hide password"
+                : "Show password"
+            );
+          }
+        );
+      });
+
+      setMode(false, false);
+
+      /* BUSY / LOADING STATE */
+
+      function setBusy(value) {
+        busy = value;
+
+        $("authCard").setAttribute(
+          "aria-busy",
+          String(value)
+        );
+
+        $("loginFields").disabled =
+          value || registering;
+
+        $("registerFields").disabled =
+          value || !registering;
+
+        document.querySelectorAll(
+          "[data-provider],[data-mode],.auth-dialog button,#approvalRetry,#approvalLogout,#openCode"
+        ).forEach(button => {
+          button.disabled =
+            value ||
+            (
+              button.id === "sendCodeButton" &&
+              Date.now() < resendUntil
+            );
+        });
+      }
+
+      /* ERROR MESSAGES */
+
+      function message(
+        cause,
+        kind
+      ) {
+        if (
+          [
+            "SETUP",
+            "FILE_MODE",
+            "HTTPS",
+            "STORAGE",
+            "NETWORK",
+            "INPUT"
+          ].includes(cause?.code)
+        ) {
+          return cause.message;
+        }
+
+        if (
+          cause?.code ===
+          "over_email_send_rate_limit"
+        ) {
+          return "The email sending limit has been reached. Try again later or continue with Google.";
+        }
+
+        if (
+          cause?.code ===
+          "email_address_not_authorized"
+        ) {
+          return "Email registration is not available for this address yet. Continue with Google or contact support.";
+        }
+
+        if (
+          cause?.status === 429 ||
+          /rate|too_many/i.test(
+            cause?.code || ""
+          )
+        ) {
+          return "Too many attempts. Wait before trying again, or continue with Google.";
+        }
+
+        if (
+          cause?.code ===
+          "email_not_confirmed"
+        ) {
+          return "Confirm your email first. Check your Inbox and Spam folders.";
+        }
+
+        if (
+          cause?.code ===
+          "user_already_exists"
+        ) {
+          return "This account already exists. Sign in or use Forgot password.";
+        }
+
+        if (
+          cause?.code ===
+          "signup_disabled"
+        ) {
+          return "Email registration is currently unavailable.";
+        }
+
+        if (
+          cause?.code ===
+          "weak_password"
+        ) {
+          return cause.message ||
+            "Choose a stronger password with at least 6 characters.";
+        }
+
+        if (kind === "password") {
+          return "Sign-in failed. Check your email and password, or reset your password.";
+        }
+
+        if (kind === "code") {
+          return "That code could not be verified. Request a new code.";
+        }
+
+        if (kind === "register") {
+          return "Registration could not be completed. Please try again.";
+        }
+
+        return cause?.message ||
+          "This request could not be completed. Check your connection.";
+      }
+
+      /* ASYNC TASK HELPER */
+
+      async function perform(
+        task,
+        target,
+        kind = "general"
+      ) {
+        if (busy) return false;
+
+        setBusy(true);
+
+        $(target).textContent =
+          "Please wait…";
+
+        try {
+          await task();
+          return true;
+        } catch (cause) {
+          $(target).textContent =
+            message(cause, kind);
+
+          return false;
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      /* AUTHENTICATION STATE */
+
+      function renderState() {
+        const current = auth.state;
+
+        $("approvalPanel").hidden =
+          current.state !== "pending";
+
+        $("authCard").hidden =
+          current.state === "pending";
+
+        $("authNote").hidden =
+          current.state === "pending";
+
+        if (
+          current.state === "pending"
+        ) {
+          $("approvalEmail").textContent =
+            auth.account?.email ||
+            "Your account";
+
+          $("approvalStatus").textContent =
+            auth.account?.email_confirmed_at
+              ? "You are signed in, but access could not be completed. Try again or contact support."
+              : "Confirm your email before entering the hub. Check your Inbox and Spam folders.";
+        }
+
+        if (
+          current.state === "error"
+        ) {
+          $("setupNote").textContent =
+            current.message;
+
+          $("setupNote").hidden = false;
+        }
+
+        if (
+          auth.needsPasswordReset &&
+          !$("recoveryModal").open
+        ) {
+          $("recoveryModal").showModal();
+        }
+      }
+
+      window.addEventListener("bscpe:auth", renderState);
+
+      auth.ready.then(
+        renderState
+      ).catch(cause => {
+        $("setupNote").textContent =
+          cause.message ||
+          "Authentication is unavailable.";
+
+        $("setupNote").hidden = false;
+      });
+
+      try {
+        const notice =
+          sessionStorage.getItem(
+            "bscpeAuthNotice"
+          );
+
+        if (notice) {
+          $("setupNote").textContent =
+            notice;
+
+          $("setupNote").hidden = false;
+
+          sessionStorage.removeItem(
+            "bscpeAuthNotice"
+          );
+        }
+      } catch {}
+
+      /* EMAIL AND PASSWORD LOGIN */
+
+      $("loginForm").addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            !$("loginForm").reportValidity()
+          ) return;
+
+          await perform(
+            async () => {
+              await auth.login(
+                $("loginEmail").value,
+                $("loginPassword").value,
+                $("rememberMe").checked
+              );
+              if(auth.state?.state === "approved") showSuccessfulLoginAnimation();
+              $("loginPassword").value = "";
+
+              $("loginStatus").textContent =
+                auth.state.message;
+            },
+            "loginStatus",
+            "password"
+          );
+        }
+      );
+
+      /* REGISTER ACCOUNT */
+
+      $("registerForm").addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            !$("registerForm").reportValidity()
+          ) return;
+
+          const email =
+            $("registerEmail").value.trim();
+
+          let confirmationRequired = false;
+
+          const success = await perform(
+            async () => {
+              const result =
+                await auth.register(
+                  $("registerName").value,
+                  email,
+                  $("registerPassword").value,
+                  $("registerRememberMe").checked
+                );
+
+              confirmationRequired =
+                result.confirmationRequired;
+
+              $("loginEmail").value =
+                email;
+
+              $("registerPassword").value =
+                "";
+
+              $("registerStatus").textContent =
+                result.confirmationRequired
+                  ? "Check your Inbox or Spam for a confirmation link."
+                  : auth.state.message;
+            },
+            "registerStatus",
+            "register"
+          );
+
+          if (success) {
+            $("registerPassword").type =
+              "password";
+
+            if (confirmationRequired) {
+              setMode(false);
+
+              $("loginStatus").textContent =
+                "Please confirm your email, then sign in.";
+            }
+          }
+        }
+      );
+
+      /* SOCIAL LOGIN */
+
+      document.querySelectorAll(
+        "[data-provider]"
+      ).forEach(button => {
+        button.addEventListener(
+          "click",
+          () => {
+            perform(
+              () => auth.social(
+                button.dataset.provider,
+                auth.rememberMe
+              ),
+              registering
+                ? "registerStatus"
+                : "loginStatus"
+            );
+          }
+        );
+      });
+
+      /* DIALOGS */
+
+      function openModal(id) {
+        if (busy) return;
+        $(id).showModal();
+      }
+
+      document.querySelectorAll(
+        "[data-close-dialog]"
+      ).forEach(button => {
+        button.addEventListener(
+          "click",
+          () => {
+            if (!busy) {
+              button.closest(
+                "dialog"
+              ).close();
+            }
+          }
+        );
+      });
+
+      document.querySelectorAll(
+        ".auth-dialog"
+      ).forEach(dialog => {
+        dialog.addEventListener(
+          "cancel",
+          event => {
+            if (
+              busy ||
+              dialog.id === "recoveryModal"
+            ) {
+              event.preventDefault();
+            }
+          }
+        );
+      });
+
+      /* EMAIL CODE LOGIN */
+
+      $("openCode").addEventListener(
+        "click",
+        () => {
+          $("codeEmail").value =
+            $("loginEmail").value;
+
+          $("codeStatus").textContent =
+            "Use the email of an existing account.";
+
+          openModal("codeModal");
+        }
+      );
+
+      $("codeEmail").addEventListener(
+        "input",
+        () => {
+          $("codeVerifyForm").hidden =
+            true;
+
+          $("emailCode").value = "";
+          codeEmail = "";
+        }
+      );
+
+      function updateCooldown() {
+        const seconds = Math.max(
+          0,
+          Math.ceil(
+            (resendUntil - Date.now()) / 1000
+          )
+        );
+
+        $("sendCodeButton").textContent =
+          seconds
+            ? `Send again in ${seconds}s`
+            : "Send code";
+
+        $("sendCodeButton").disabled =
+          busy || seconds > 0;
+
+        if (!seconds) {
+          clearInterval(resendTimer);
+        }
+      }
+
+      $("codeRequestForm").addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            Date.now() < resendUntil ||
+            !$("codeRequestForm").reportValidity()
+          ) {
+            return;
+          }
+
+          const email =
+            $("codeEmail").value.trim();
+
+          const success = await perform(
+            () => auth.sendCode(
+              email,
+              auth.rememberMe
+            ),
+            "codeStatus"
+          );
+
+          if (success) {
+            codeEmail = email;
+
+            resendUntil =
+              Date.now() + 60000;
+
+            clearInterval(resendTimer);
+
+            resendTimer = setInterval(
+              updateCooldown,
+              1000
+            );
+
+            updateCooldown();
+
+            $("codeVerifyForm").hidden =
+              false;
+
+            $("codeStatus").textContent =
+              "Check your email and enter the code.";
+
+            $("emailCode").focus();
+          }
+        }
+      );
+
+      $("codeVerifyForm").addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            !$("codeVerifyForm").reportValidity() ||
+            !codeEmail
+          ) {
+            return;
+          }
+
+          const success = await perform(
+            () => auth.verifyCode(
+              codeEmail,
+              $("emailCode").value.trim()
+            ),
+            "codeStatus",
+            "code"
+          );
+
+          if (success) {
+            $("emailCode").value = "";
+            $("codeModal").close();
+          }
+        }
+      );
+
+      /* FORGOT PASSWORD */
+
+      $("forgotPassword").addEventListener(
+        "click",
+        () => {
+          $("resetEmail").value =
+            $("loginEmail").value;
+
+          $("resetStatus").textContent =
+            "We will email a reset link if your account is eligible.";
+
+          openModal("resetModal");
+        }
+      );
+
+      $("resetForm").addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            !$("resetForm").reportValidity()
+          ) {
+            return;
+          }
+
+          const success = await perform(
+            () => auth.resetPassword(
+              $("resetEmail").value
+            ),
+            "resetStatus"
+          );
+
+          if (success) {
+            $("resetStatus").textContent =
+              "Check your email for a password reset link.";
+          }
+        }
+      );
+
+      /* PASSWORD RECOVERY */
+
+      $("recoveryForm").addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            !$("recoveryForm").reportValidity()
+          ) {
+            return;
+          }
+
+          if (
+            $("newPassword").value !==
+            $("confirmPassword").value
+          ) {
+            $("recoveryStatus").textContent =
+              "Your passwords do not match.";
+
+            return;
+          }
+
+          const success = await perform(
+            () => auth.updatePassword(
+              $("newPassword").value
+            ),
+            "recoveryStatus"
+          );
+
+          if (success) {
+            $("recoveryForm").reset();
+            $("recoveryModal").close();
+          }
+        }
+      );
+
+      $("recoveryCancel").addEventListener(
+        "click",
+        () => {
+          perform(
+            () => auth.logout(),
+            "recoveryStatus"
+          );
+        }
+      );
+
+      /* ACCOUNT APPROVAL */
+
+      $("approvalRetry").addEventListener(
+        "click",
+        () => {
+          perform(
+            async () => {
+              await auth.refresh();
+
+              $("approvalStatus").textContent =
+                auth.state.message;
+            },
+            "approvalStatus"
+          );
+        }
+      );
+
+      $("approvalLogout").addEventListener(
+        "click",
+        () => {
+          perform(
+            () => auth.logout(),
+            "approvalStatus"
+          );
+        }
+      );
+
+      /* PAGE CLEANUP */
+
+      window.addEventListener(
+        "pagehide",
+        () => {
+          clearInterval(resendTimer);
+          clearTimeout(switchTimer);
+        }
+      );
+
+    })();
+  </script>
+</body>
+</html>

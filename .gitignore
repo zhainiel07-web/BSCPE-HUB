@@ -1,0 +1,6 @@
+﻿auth-settings.env
+.env
+.env.*
+node_modules/
+data/*.json
+*.log
