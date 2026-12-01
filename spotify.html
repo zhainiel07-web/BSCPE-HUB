@@ -1304,6 +1304,13 @@ body.sidebar-is-collapsed{--sidebar-width:var(--sidebar-collapsed-width)}
 }
 :root[data-palette="black"]{--music-main-glow:#242424}
 :root[data-theme="light"][data-palette="black"]{--music-main-glow:#e0e0e0}
+:root.theme-transitioning *,
+:root.theme-transitioning *::before,
+:root.theme-transitioning *::after{
+  transition-property:color,background-color,background-image,border-color,outline-color,box-shadow,fill,stroke!important;
+  transition-duration:220ms!important;
+  transition-timing-function:ease!important;
+}
 </style>
 
 <style id="bscpe-music-single-header-row">
