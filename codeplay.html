@@ -8,7 +8,2386 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/codemirror.min.<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CodePlay Studio - BSCPE Hub playground for combined HTML, CSS and JavaScript, plus C++, PHP and Java.">
+  <title>CodePlay Studio — BSCPE HUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/theme/material-darker.min.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem('bscpeTheme') === 'light'
+          ? 'light'
+          : 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <style>
+    /* =====================================
+       BSCPE HUB THEME
+    ===================================== */
+    :root {
+      color-scheme: dark;
+      --bg: #070909;
+      --surface: #19221f;
+      --surface-2: #202c26;
+      --editor: #101815;
+      --text: #eef4f1;
+      --muted: #a6b7af;
+      --line: #65efda26;
+      --accent: #65efda;
+      --nav: #111816ef;
+      --error: #ff8b9b;
+      --warning: #f5ce81;
+      --display: "Space Grotesk", sans-serif;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eef5f1;
+      --surface: #ffffff;
+      --surface-2: #f5f9f6;
+      --editor: #f8fbf9;
+      --text: #0a1410;
+      --muted: #496157;
+      --line: #10221b28;
+      --accent: #087b65;
+      --nav: #eef5f1f2;
+      --error: #b92f49;
+      --warning: #956000;
+    }
+    :root[data-palette="black"]:not([data-theme="light"]) {
+      --surface-2: #1d1d1d;
+      --editor: #090909;
+    }
+    :root[data-palette="black"][data-theme="light"] {
+      --surface-2: #f0f0f0;
+      --editor: #f8f8f8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 14px/1.6 "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button,
+    textarea {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      color: inherit;
+    }
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+    button:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    ::selection {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    /* =====================================
+       CENTERED NAVIGATION
+    ===================================== */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      min-height: 72px;
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      padding: 10px clamp(16px, 3vw, 40px);
+      background: var(--nav);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      justify-self: start;
+    }
+    
+    
+    
+    .accent {
+      color: var(--accent);
+    }
+    
+    
+    
+    .actions {
+      justify-self: end;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    /* =====================================
+       BUTTONS
+    ===================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 39px;
+      padding: 8px 14px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition:
+        background .2s,
+        border-color .2s,
+        transform .2s;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+    }
+    .btn:active {
+      transform: scale(.97);
+    }
+    .btn.run {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+    .btn.run:hover {
+      filter: brightness(1.07);
+    }
+    .theme-btn {
+      min-width: 39px;
+      padding-inline: 10px;
+      font-size: 17px;
+    }
+    
+    
+    
+    
+    /* =====================================
+       WAVY PORTFOLIO BACKGROUND
+    ===================================== */
+    .waves {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .waves svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.1;
+      opacity: .20;
+    }
+    .waves .soft {
+      opacity: .4;
+    }
+    .waves .dashed {
+      stroke-dasharray: 3 12;
+    }
+    /* =====================================
+       EDITOR WORKSPACE
+    ===================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns:
+        190px
+        minmax(0, 1fr)
+        minmax(320px, .94fr);
+      height: calc(100vh - 104px);
+      min-height: 470px;
+      padding: 14px;
+      gap: 12px;
+      max-width: 1880px;
+      margin: 0 auto;
+    }
+    .sidebar,
+    .editor-pane,
+    .output-pane {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    /* =====================================
+       FILE EXPLORER
+    ===================================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 20px 11px;
+      gap: 7px;
+    }
+    .eyebrow {
+      padding: 0 10px;
+      margin: 0 0 4px;
+      color: var(--accent);
+      font: 600 10px var(--display);
+      letter-spacing: .16em;
+    }
+    .project {
+      padding: 0 10px;
+      margin: 0 0 14px;
+      font: 700 13px var(--display);
+    }
+    .file {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 10px;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 12px;
+      transition:
+        background .2s,
+        color .2s;
+    }
+    .file:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .file.active {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--line);
+    }
+    .file-icon {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      font: 800 10px var(--display);
+    }
+    .file-icon.html {
+      background: #e67b4522;
+      color: #e9976b;
+    }
+    .file-icon.css {
+      background: #4c91ff22;
+      color: #76b5ff;
+    }
+    .file-icon.js {
+      background: #facd4222;
+      color: #d9aa34;
+    }
+    .file-icon.cpp {
+      background: #ad84ff22;
+      color: #bda3fa;
+    }
+    .file-icon.php {
+      background: #777bb422;
+      color: #aeb2eb;
+    }
+    .file-icon.java {
+      background: #e76f5122;
+      color: #f09a80;
+    }
+    .file-web-project {
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .file-web-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex: 0 0 auto;
+    }
+    .file-web-icons .file-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 9px;
+    }
+    .file-web-name {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 100%;
+      min-width: 0;
+      padding-left: 3px;
+      gap: 2px;
+      line-height: 1.25;
+    }
+    .file-web-name strong {
+      color: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .file-web-name small {
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .editor-heading {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .editor-language-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .editor-language-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 21px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font: 800 9px/1 "Space Grotesk", sans-serif;
+      letter-spacing: .04em;
+    }
+    .html-tag { color: #e9976b; background: #e67b4522; }
+    .css-tag { color: #76b5ff; background: #4c91ff22; }
+    .js-tag { color: #d9aa34; background: #facd4222; }
+    .editor-file-name {
+      color: var(--text);
+      font: 700 12px "Space Grotesk", sans-serif;
+    }
+    .side-bottom {
+      margin-top: auto;
+      padding: 16px 10px 0;
+      color: var(--muted);
+      font-size: 11px;
+      border-top: 1px solid var(--line);
+    }
+    .online-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    /* =====================================
+       CODE EDITOR
+    ===================================== */
+    .editor-pane,
+    .output-pane {
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-head {
+      min-height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .pane-title {
+      font: 700 13px var(--display);
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .editor-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--editor);
+    }
+    #codeEditor {
+      display: block;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      padding: 20px;
+      background: var(--editor);
+      border: none;
+      color: var(--text);
+      font: 13px/1.7 Consolas, "Courier New", monospace;
+      tab-size: 2;
+    }
+    .CodeMirror {
+      height: 100%;
+      background: var(--editor) !important;
+      color: var(--text);
+      font: 13px/1.7 Consolas, "Courier New", monospace;
+    }
+    .CodeMirror-gutters {
+      background: var(--editor) !important;
+      border-right: 1px solid var(--line) !important;
+    }
+    .CodeMirror-linenumber {
+      color: var(--muted) !important;
+      opacity: .7;
+    }
+    .CodeMirror-cursor {
+      border-left-color: var(--accent) !important;
+    }
+    .editor-footer {
+      min-height: 34px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+    }
+    /* =====================================
+       OUTPUT AND PREVIEW
+    ===================================== */
+    .output-pane {
+      background: var(--surface);
+    }
+    .preview-wrap {
+      flex: 1 1 55%;
+      display: flex;
+      flex-direction: column;
+      min-height: 150px;
+    }
+    .panel-label {
+      color: var(--text);
+      font: 700 11px var(--display);
+      letter-spacing: .09em;
+    }
+    .preview-body {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      background: white;
+    }
+    #preview {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: white;
+      border: none;
+    }
+    .cpp-notice {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      height: 100%;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--editor);
+    }
+    .cpp-notice strong {
+      margin-bottom: 8px;
+      color: var(--text);
+      font: 700 20px var(--display);
+    }
+    .cpp-notice .symbol {
+      margin-bottom: 8px;
+      color: var(--accent);
+      font: 700 46px var(--display);
+    }
+    /* =====================================
+       CONSOLE
+    ===================================== */
+    .console-wrap {
+      flex: 1 1 45%;
+      display: flex;
+      flex-direction: column;
+      min-height: 160px;
+      border-top: 1px solid var(--line);
+    }
+    .console-log {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px 16px;
+      background: var(--editor);
+      color: var(--text);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 12px/1.7 Consolas, "Courier New", monospace;
+    }
+    .log-line {
+      margin-bottom: 6px;
+    }
+    .log-line.error {
+      color: var(--error);
+    }
+    .log-line.warn {
+      color: var(--warning);
+    }
+    .log-line.success {
+      color: var(--accent);
+    }
+    .log-line.info {
+      color: var(--muted);
+    }
+    .small-btn {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .small-btn:hover {
+      color: var(--accent);
+    }
+    .stdin-box {
+      display: none;
+      padding: 12px 15px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--line);
+    }
+    .stdin-box label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    #stdin {
+      width: 100%;
+      min-height: 65px;
+      max-height: 130px;
+      resize: vertical;
+      padding: 9px 11px;
+      background: var(--editor);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font: 12px/1.6 Consolas, monospace;
+    }
+    .auto-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .auto-label input {
+      accent-color: var(--accent);
+    }
+    /* =====================================
+       STATUS BAR
+    ===================================== */
+    .statusbar {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 22px;
+      background: var(--surface);
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+    }
+    .statusbar strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    /* =====================================
+       RESPONSIVE DESIGN
+    ===================================== */
+    @media (max-width: 1380px) {
+      
+      .topbar {
+        gap: 8px;
+        padding-inline: 14px;
+      }
+      
+      .btn {
+        padding-inline: 11px;
+      }
+    }
+    @media (max-width: 1170px) {
+      
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+      
+      .workspace {
+        grid-template-columns:
+          155px
+          minmax(0, 1fr)
+          minmax(300px, .9fr);
+      }
+    }
+    @media (max-width: 880px) {
+      .workspace {
+        height: auto;
+        grid-template-columns: 150px minmax(0, 1fr);
+      }
+      .sidebar {
+        grid-row: 1 / 3;
+      }
+      .editor-pane {
+        height: 490px;
+      }
+      .output-pane {
+        grid-column: 2;
+        height: 540px;
+      }
+    }
+    @media (max-width: 1170px) and (min-width: 581px) {
+      .file-web-project {
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .file-web-name {
+        flex: 1 1 100%;
+        padding-left: 3px;
+      }
+    }
+    @media (max-width: 580px) {
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 12px;
+      }
+      .brand {
+        flex: 1 1 auto;
+      }
+      
+      .actions {
+        flex: 1 1 100%;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      .actions .btn {
+        min-height: 34px;
+        padding: 6px 9px;
+        font-size: 11px;
+      }
+      .actions .btn.run {
+        padding-inline: 14px;
+      }
+      
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+      }
+      .sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 9px;
+      }
+      .sidebar .eyebrow,
+      .sidebar .project,
+      .side-bottom {
+        display: none;
+      }
+      .file {
+        flex: 1;
+        justify-content: center;
+        gap: 6px;
+        width: auto;
+        padding: 8px 4px;
+        font-size: 11px;
+      }
+      .file-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 9px;
+      }
+      .file-web-project {
+        justify-content: flex-start;
+        flex: 1 1 100%;
+      }
+      .file-web-icons .file-icon {
+        width: 21px;
+        height: 21px;
+      }
+      .file-web-name strong,
+      .file-web-name small {
+        font-size: 10px;
+      }
+      .editor-pane {
+        height: 470px;
+        flex: none;
+      }
+      .output-pane {
+        height: 570px;
+        flex: none;
+      }
+      .hint {
+        display: none;
+      }
+      .pane-head {
+        padding-inline: 12px;
+      }
+      .CodeMirror,
+      #codeEditor {
+        font-size: 12px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+<style id="bscpe-index-codeplay-sidebar">
+/* From latest Index: bscpe-sidebar-and-carousel-fix */
+/* Left navigation — keep the existing header, account menu and all animations. */
+:root{--sidebar-width:240px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* From latest Index: bscpe-sidebar-centered-collapsible */
+/* Fixed navigation positioning and smooth icon-only collapse. */
+:root{--sidebar-width:270px;--sidebar-expanded-width:270px;--sidebar-collapsed-width:78px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Make the top header and page exactly follow the sidebar width. */
+
+
+
+/* Collapsed rail: keep the icons visible and center them. */
+
+
+
+
+
+
+
+
+
+/* Mobile stays top-nav + hamburger; no reserved sidebar space. */
+
+
+
+@media (max-width:1100px){
+  
+  
+  
+  
+}
+@media print{
+ 
+}
+@media(prefers-reduced-motion:reduce){
+ .quiz-sidebar-layout{transition:none}
+}
+/* ================================================================
+   SIDEBAR COMFORT & CONTRAST FIX
+   Wider icon-only rail, roomier navigation, consistent theme text.
+   Keeps the same links, profile/login logic, 3-D carousel and effects.
+   ================================================================ */
+:root{
+  --sidebar-expanded-width:292px;
+  --sidebar-collapsed-width:100px;
+  --sidebar-width:var(--sidebar-expanded-width);
+  --sidebar-foreground:#ffffff;
+  --sidebar-secondary:#e1e9e5;
+  --sidebar-panel:#151e1b;
+  --sidebar-selected:rgba(101,239,218,.14);
+  --sidebar-hover:rgba(101,239,218,.09);
+}
+:root[data-theme="light"]{
+  --sidebar-foreground:#0a0a0a;
+  --sidebar-secondary:#161d19;
+  --sidebar-panel:#f5faf7;
+  --sidebar-selected:rgba(8,123,101,.13);
+  --sidebar-hover:rgba(8,123,101,.07);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Compact sidebar: icons have a wider click target and more breathing room. */
+
+
+
+
+
+
+
+
+
+/* Make mobile navigation labels high-contrast too. */
+
+
+@media (max-width:1100px){
+  
+}
+/* From latest Index: bscpe-compact-sidebar-and-hover-labels */
+/* Compact proportions. Preserves the black/white text of both themes. */
+:root {
+  --sidebar-expanded-width: 248px;
+  --sidebar-collapsed-width: 72px;
+  --sidebar-width: var(--sidebar-expanded-width);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Narrow mini mode, while maintaining comfortable targets. */
+
+
+
+
+
+
+
+
+
+
+/* Hover labels are outside the scrolling sidebar, so they never get clipped. */
+
+
+
+@media (max-width: 1100px) {  }
+@media (prefers-reduced-motion: reduce) {  }
+/* From latest Index: bscpe-sidebar-theme-ink */
+/* Sidebar icons: pure black in light theme, pure white in dark theme. */
+:root { --bscpe-icon-ink: #ffffff; }
+:root[data-theme="light"] { --bscpe-icon-ink: #080808; }
+
+
+/* CodePlay: Index sidebar and editor have separate jobs. */
+:root{--accent-wash:rgba(101,239,218,.09);--accent-edge:rgba(101,239,218,.16)}
+:root[data-theme="light"]{--accent-wash:rgba(8,123,101,.08);--accent-edge:rgba(8,123,101,.18)}
+.codeplay-app{margin-left:var(--sidebar-width);min-width:0;min-height:100svh;display:flex;flex-direction:column;transition:margin-left .32s cubic-bezier(.16,1,.3,1)}
+.topbar{position:sticky;top:0;z-index:105;display:flex;justify-content:space-between;align-items:center;min-height:72px;padding:10px clamp(12px,2.2vw,27px)}
+.topbar .brand{display:none}
+.topbar .actions{margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.workspace{width:100%;max-width:none;flex:1;height:calc(100svh - 104px);min-height:490px;grid-template-columns:175px minmax(0,1.06fr) minmax(300px,.94fr);padding:12px;gap:11px}
+.workspace .sidebar{overflow-y:auto}
+
+.statusbar{flex-shrink:0}
+
+@media(max-width:1450px) and (min-width:1101px){
+ .workspace{grid-template-columns:147px minmax(0,1fr) minmax(275px,.92fr)}
+}
+@media(max-width:1280px) and (min-width:1101px){
+ .workspace{grid-template-columns:135px minmax(0,1fr);height:auto}
+ .workspace .sidebar{grid-row:1/3}
+ .workspace .editor-pane{min-height:490px}
+ .workspace .output-pane{grid-column:2;min-height:490px}
+}
+@media(max-width:1100px){
+ 
+ .codeplay-app{margin-left:0}
+ 
+ .topbar .brand{display:inline-flex}
+ .topbar{position:sticky;top:0;z-index:106}
+ 
+ 
+ 
+ 
+}
+@media(max-width:580px){
+ .topbar{gap:8px;flex-wrap:wrap;padding:10px 12px}
+ .topbar .actions{margin-left:0;flex:1 1 100%;justify-content:space-between;gap:5px}
+ .topbar .actions .btn{min-height:35px;padding:6px 9px;font-size:11px}
+ 
+ .workspace{height:auto;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px}
+ .workspace .sidebar{display:flex;flex-wrap:wrap;flex-direction:row;gap:6px;padding:9px;overflow:visible}
+ .workspace .sidebar .file{flex:1;justify-content:center;gap:6px;width:auto;padding:8px 4px;font-size:11px}
+ .workspace .editor-pane{height:420px;min-height:420px;flex:none}
+ .workspace .output-pane{height:530px;min-height:530px;flex:none}
+}
+@media print{.codeplay-app{margin-left:0!important}}
+/* Extra toolbar button stays usable on narrow screens. */
+@media(max-width:720px){.actions{flex-wrap:wrap}.actions #assistantBtn{order:2}}
+@media(max-width:420px){.actions #assistantBtn{padding-inline:10px}}
+</style>
+<link rel="stylesheet" href="navigation.css?v=6">
+<style id="codeplay-editor-toolbar-only">
+.codeplay-toolbar {display:flex;justify-content:flex-end;}
+</style>
+
+<style id="codeplay-long-code-scroll-fix">
+/* ================================================================
+   LONG-CODE WORKSPACE FIX
+   Keep the application panels inside the viewport. Long source files
+   scroll inside CodeMirror rather than stretching the whole page.
+   This is layout-only: existing colors, fonts, borders and controls stay.
+   ================================================================ */
+html, body {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+}
+.codeplay-app {
+  height: 100svh;
+  min-height: 0;
+  max-height: 100svh;
+  overflow: hidden;
+}
+.codeplay-app > .topbar {
+  flex: 0 0 auto;
+}
+.codeplay-app > .workspace {
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+.codeplay-app > .workspace > .sidebar,
+.codeplay-app > .workspace > .editor-pane,
+.codeplay-app > .workspace > .output-pane {
+  min-height: 0 !important;
+  height: 100%;
+  max-height: 100%;
+}
+.codeplay-app > .workspace > .editor-pane,
+.codeplay-app > .workspace > .output-pane {
+  overflow: hidden;
+}
+.editor-wrap {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0 !important;
+  max-height: 100%;
+  overflow: hidden;
+}
+.editor-wrap > .CodeMirror {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%;
+}
+.editor-wrap > .CodeMirror .CodeMirror-scroll {
+  height: 100%;
+  min-height: 0 !important;
+  max-height: 100%;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+}
+.editor-wrap > #codeEditor {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.console-wrap {
+  min-height: 0;
+  overflow: hidden;
+}
+.console-log {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.preview-body,
+.preview-wrap {
+  min-height: 0;
+  overflow: hidden;
+}
+.codeplay-app > .statusbar {
+  flex: 0 0 32px;
+}
+
+/* Tablet and narrower desktop: editor and preview share two fixed rows.
+   The explorer spans both rows, and long code scrolls inside the editor. */
+@media (max-width: 1280px) and (min-width: 581px) {
+  body {
+    overflow: hidden;
+  }
+  .codeplay-app {
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .codeplay-app > .workspace {
+    display: grid;
+    grid-template-columns: clamp(112px, 16vw, 155px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.12fr) minmax(0, .88fr);
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+  .codeplay-app > .workspace > .sidebar {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: 100%;
+  }
+  .codeplay-app > .workspace > .editor-pane {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    min-height: 0 !important;
+  }
+  .codeplay-app > .workspace > .output-pane {
+    grid-column: 2;
+    grid-row: 2;
+    height: 100%;
+    min-height: 0 !important;
+  }
+}
+
+/* Phones: keep the editor and output as fixed-height cards. The page may
+   scroll between cards, but adding thousands of code lines cannot stretch
+   either card or make the whole page grow with the source text. */
+@media (max-width: 580px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+  }
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .codeplay-app {
+    height: auto;
+    min-height: 100svh;
+    max-height: none;
+    overflow: visible;
+  }
+  .codeplay-app > .workspace {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+  .codeplay-app > .workspace > .sidebar {
+    height: auto;
+    max-height: none;
+  }
+  .codeplay-app > .workspace > .editor-pane {
+    height: clamp(350px, 56svh, 500px);
+    min-height: 350px !important;
+    max-height: 500px;
+    flex: 0 0 auto;
+  }
+  .codeplay-app > .workspace > .output-pane {
+    height: clamp(390px, 62svh, 540px);
+    min-height: 390px !important;
+    max-height: 540px;
+    flex: 0 0 auto;
+  }
+  .editor-wrap,
+  .editor-wrap > .CodeMirror,
+  .editor-wrap > #codeEditor {
+    min-height: 0 !important;
+  }
+}
+</style>
+<link rel="stylesheet" href="navigation.css?v=6">
+<style id="codeplay-mobile-touch-and-fit">
+@media screen and (max-width: 580px) {
+  .codeplay-app {
+    padding-top: 72px;
+  }
+  .codeplay-app > .topbar {
+    top: 72px;
+    z-index: 98;
+  }
+  .codeplay-app > .workspace {
+    flex: 0 0 auto;
+  }
+  .codeplay-app > .workspace > .sidebar {
+    flex: 0 0 auto;
+  }
+  .topbar .actions .btn,
+  .workspace .sidebar .file {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .pane-head {
+    min-width: 0;
+    gap: 7px;
+    padding-inline: 10px;
+  }
+  .pane-head > * {
+    min-width: 0;
+  }
+  .editor-heading,
+  .panel-label {
+    overflow-wrap: anywhere;
+  }
+  .panel-label {
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  .auto-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .small-btn {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .editor-wrap > .CodeMirror .CodeMirror-scroll,
+  .editor-wrap > #codeEditor {
+    overscroll-behavior-y: auto;
+  }
+}
+</style>
+</head>
+<body>
+<div id="shared-navigation"></div>
+<script src="navigation.js?v=3"></script>
+
+  <!-- =====================================
+       BACKGROUND
+  ===================================== -->
+  <div class="waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <path d="M-250 115 C60 -120 315 240 630 92 S1170 -30 1690 140" />
+      <path class="soft" d="M-250 160 C80 -65 330 286 650 135 S1190 19 1690 185" />
+      <path class="dashed" d="M-220 670 C145 465 415 790 754 618 S1260 500 1690 680" />
+      <path class="soft" d="M-230 716 C150 520 430 835 770 663 S1265 558 1690 723" />
+    </svg>
+  </div>
+  <!-- =====================================
+       NAVIGATION HEADER
+  ===================================== -->
+  
+<div class="codeplay-app">
+<div class="topbar codeplay-toolbar">
+    
+    <div class="actions">
+      
+      <button class="btn" id="assistantBtn" type="button" title="Open BSCPE Holo AI assistant" aria-label="Open AI Assistant">✧ AI Assistant</button>
+      
+      <button class="btn"
+        id="resetBtn"
+        type="button"
+        title="Reset all six starter components">↺ Reset</button>
+      <button class="btn"
+        id="downloadBtn"
+        type="button"
+        title="Download the selected file">↓ Download</button>
+      <button class="btn"
+        id="saveBtn"
+        type="button"
+        title="Save project (Ctrl+S)">Save</button>
+      <button class="btn run"
+        id="runBtn"
+        type="button"
+        title="Run code (Ctrl+Enter)">▶ Run</button>
+    </div>
+  </div>
+  <!-- =====================================
+       MOBILE NAVIGATION
+  ===================================== -->
+  
+  <!-- =====================================
+       MAIN WORKSPACE
+  ===================================== -->
+  <main class="workspace">
+    <!-- FILE EXPLORER -->
+    <aside class="sidebar" aria-label="Project files">
+      <p class="eyebrow">EXPLORER</p>
+      <p class="project">▾ MY PROJECT</p>
+      <button class="file active file-web-project"
+        data-file="html"
+        type="button"
+        title="Edit HTML, CSS and JavaScript together in index.html"
+        aria-label="Combined HTML, CSS and JavaScript editor">
+        <span class="file-web-icons" aria-hidden="true">
+          <span class="file-icon html">H</span>
+          <span class="file-icon css">#</span>
+          <span class="file-icon js">JS</span>
+        </span>
+        <span class="file-web-name">
+          <strong>HTML · CSS · JS</strong>
+          <small>index.html</small>
+        </span>
+      </button>
+      <button class="file"
+        data-file="cpp"
+        type="button">
+        <span class="file-icon cpp">C++</span>
+        main.cpp
+      </button>
+      <button class="file"
+        data-file="php"
+        type="button">
+        <span class="file-icon php">PHP</span>
+        index.php
+      </button>
+      <button class="file"
+        data-file="java"
+        type="button">
+        <span class="file-icon java">J</span>
+        Main.java
+      </button>
+      <div class="side-bottom">
+        <span class="online-dot"></span>
+        Ready to code
+        <p>Ctrl + Enter — Run</p>
+        <p>Ctrl + S — Save</p>
+      </div>
+    </aside>
+    <!-- CODE EDITOR -->
+    <section class="editor-pane" aria-label="Code editor. Tab indents, Shift+Tab outdents, Ctrl or Cmd slash toggles comments, Ctrl or Cmd F finds text, Ctrl or Cmd S saves, and Ctrl or Cmd Enter runs code.">
+      <div class="pane-head">
+        <span class="pane-title editor-heading" id="editorTitle">
+          <span class="editor-language-tags" aria-label="HTML, CSS and JavaScript">
+            <span class="editor-language-tag html-tag">HTML</span>
+            <span class="editor-language-tag css-tag">CSS</span>
+            <span class="editor-language-tag js-tag">JS</span>
+          </span>
+          <span class="editor-file-name">index.html</span>
+        </span>
+        <span class="hint" title="Keyboard shortcuts: Tab indent, Ctrl+/ comment, Ctrl+F find, Ctrl+S save, Ctrl+Enter run">
+          Tab Indent · Ctrl+/ Comment · Ctrl+F Find
+        </span>
+      </div>
+      <div class="editor-wrap">
+        <textarea
+          id="codeEditor"
+          aria-label="Code editor"
+          spellcheck="false"></textarea>
+      </div>
+      <div class="editor-footer">
+        <span id="cursorPos">Ln 1, Col 1</span>
+        <span id="languageName">HTML · CSS · JS</span>
+      </div>
+    </section>
+    <!-- LIVE OUTPUT -->
+    <section class="output-pane" aria-label="Live output">
+      <div class="preview-wrap">
+        <div class="pane-head">
+          <span class="panel-label" id="previewTitle">
+            ◉ LIVE PREVIEW · HTML / CSS / JS
+          </span>
+          <label class="auto-label">
+            <input type="checkbox"
+              id="autoPreview"
+              checked>
+            Auto preview
+          </label>
+        </div>
+        <div class="preview-body">
+          <iframe
+            id="preview"
+            title="Website preview"
+            sandbox="allow-scripts"></iframe>
+          <div class="cpp-notice" id="cppNotice">
+            <span class="symbol" id="compiledSymbol">C++</span>
+            <strong id="compiledTitle">C++ Compiler</strong>
+            <span id="compiledDescription">
+              Write your program, add optional input below,
+              then click <b>Run</b> to see output.
+            </span>
+          </div>
+        </div>
+      </div>
+      <!-- CONSOLE -->
+      <div class="console-wrap">
+        <div class="pane-head">
+          <span class="panel-label">
+            ⌁ CONSOLE / OUTPUT
+          </span>
+          <button class="small-btn"
+            id="clearBtn"
+            type="button">
+            ✕ Clear
+          </button>
+        </div>
+        <div class="console-log"
+          id="consoleLog"
+          role="log"
+          aria-live="polite">
+          <div class="log-line info">
+            Ready. Click Run to execute your code.
+          </div>
+        </div>
+        <div class="stdin-box" id="stdinBox">
+          <label for="stdin">
+            Program input (stdin) — one answer per line:
+          </label>
+          <textarea
+            id="stdin"
+            spellcheck="false"
+            placeholder="Example: Student"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- =====================================
+       STATUS BAR
+  ===================================== -->
+  <footer class="statusbar">
+    <span id="statusText">
+      <strong>●</strong> Ready
+    </span>
+    <span id="footerFile">
+      HTML + CSS + JS • index.html
+    </span>
+  </footer>
+</div>
+  <!-- =====================================
+       CODEMIRROR LIBRARIES
+  ===================================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/mode/multiplex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/php/php.min.js"></script>
+  <!-- Editor helpers: brackets, HTML tag closing, comments and in-editor search. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/fold/xml-fold.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/edit/closetag.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/comment/comment.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/search/searchcursor.min.js"></script>
+  <!-- =====================================
+       CODEPLAY JAVASCRIPT
+  ===================================== -->
+  <script>
+    'use strict';
+    /* =====================================
+       STARTER PROJECT FILES
+    ===================================== */
+    const SCRIPT_CLOSE_TAG = '<' + '/script>';
+    const STARTER = {
+      html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eaf5f0, #d8eee5);
+      color: #163b30;
+    }
+    .card {
+      padding: 35px 24px;
+      margin: 18px;
+      background: white;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 15px 40px #0b584322;
+    }
+    .emoji {
+      font-size: 40px;
+    }
+    button {
+      padding: 11px 22px;
+      color: white;
+      background: var(--accent);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: color-mix(in srgb, var(--accent) 78%, var(--surface));
+    }
+    #message {
+      color: var(--accent);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="emoji">🚀</span>
+    <h1>Hello, Coder!</h1>
+    <p>Edit HTML, CSS and JavaScript together in this file.</p>
+    <button onclick="sayHello()">Click me</button>
+    <p id="message"></p>
+  </div>
+  <script>
+    function sayHello() {
+      document.getElementById('message').textContent =
+        'Great job! Your HTML, CSS and JavaScript are working together!';
+      console.log('The button was clicked!');
+    }
+    console.log('Combined HTML, CSS and JavaScript loaded successfully.');
+  ` + SCRIPT_CLOSE_TAG + `
+</body>
+</html>`,
+      cpp: `#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+  cout << "Hello from C++!" << endl;
+  cout << "Enter your name: ";
+  string name;
+  getline(cin, name);
+  cout << "Welcome, " << name << "!" << endl;
+  return 0;
+}`,
+      php: `<?php
+$name = trim(stream_get_contents(STDIN));
+if ($name === '') {
+  $name = 'Student';
+}
+echo "Hello, " . $name . "!\\n";
+?>`,
+      java: `import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner input = new Scanner(System.in);
+    System.out.print("Enter your name: ");
+    String name = input.hasNextLine() ? input.nextLine() : "Student";
+    if (name.trim().isEmpty()) {
+      name = "Student";
+    }
+    System.out.println("Welcome, " + name + "!");
+  }
+}`
+    };
+    /* =====================================
+       FILE INFORMATION
+    ===================================== */
+    const INFO = {
+      html: {
+        name: 'index.html',
+        label: 'HTML · CSS · JavaScript',
+        mode: 'htmlmixed',
+        icon: '▤'
+      },
+      cpp: {
+        name: 'main.cpp',
+        label: 'C++',
+        mode: 'text/x-c++src',
+        icon: '▤'
+      },
+      php: {
+        name: 'index.php',
+        label: 'PHP',
+        mode: 'application/x-httpd-php',
+        icon: '▤'
+      },
+      java: {
+        name: 'Main.java',
+        label: 'Java',
+        mode: 'text/x-java',
+        icon: '▤'
+      }
+    };
+    const STORAGE_KEY = 'codeplay-studio-project-v1';
+    const $ = id => document.getElementById(id);
+    const textarea = $('codeEditor');
+    let files;
+    let recoveredCorruptProject = false;
+    function mergeLegacyWebEditors(html, legacyCSS, legacyJS) {
+      const lt = String.fromCharCode(60);
+      let result = String(html || '');
+      if (typeof legacyCSS === 'string' && legacyCSS.trim() &&
+          !result.includes('data-codeplay-migrated-css')) {
+        const styleBlock = lt + 'style data-codeplay-migrated-css>\n' +
+          legacyCSS + '\n' + lt + '/style>';
+        if (/<\/head\s*>/i.test(result)) {
+          result = result.replace(/<\/head\s*>/i, styleBlock + '\n</head>');
+        } else {
+          result = lt + 'head>' + styleBlock + lt + '/head>' + result;
+        }
+      }
+      if (typeof legacyJS === 'string' && legacyJS.trim() &&
+          !result.includes('data-codeplay-migrated-js')) {
+        const scriptBlock = lt + 'script data-codeplay-migrated-js>\n' +
+          legacyJS + '\n' + lt + '/script>';
+        if (/<\/body\s*>/i.test(result)) {
+          result = result.replace(/<\/body\s*>/i, scriptBlock + '\n</body>');
+        } else {
+          result += '\n' + scriptBlock;
+        }
+      }
+      return result;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const valid = saved && typeof saved.html === 'string' &&
+        ['cpp','php','java','css','js'].every(key =>
+          saved[key] === undefined || typeof saved[key] === 'string');
+      // The old broken version sometimes stored the WHOLE CodePlay app in the HTML editor.
+      // Back it up before recovering, so no existing work is silently destroyed.
+      const appAccidentallyPasted = valid &&
+        saved.html.includes('id="codeEditor"') &&
+        (saved.html.includes('CodePlay Studio') || saved.html.includes('const STARTER'));
+      if (appAccidentallyPasted) {
+        try { localStorage.setItem(STORAGE_KEY + '-recovery-backup', JSON.stringify(saved)); } catch {}
+        files = { ...STARTER };
+        recoveredCorruptProject = true;
+      } else {
+        files = valid ? { ...STARTER, ...saved } : { ...STARTER };
+        if (valid) {
+          // Move old style.css and script.js contents into index.html exactly once.
+          files.html = mergeLegacyWebEditors(files.html, saved.css, saved.js);
+        }
+      }
+    } catch {
+      files = { ...STARTER };
+    }
+    // CSS and JavaScript now live inside index.html, not as separate project files.
+    delete files.css;
+    delete files.js;
+    let active = 'html';
+    let cm = null;
+    let previewTimer = null;
+    let saveTimer = null;
+    let previewId = 0;
+    let compileBusy = false;
+    let suppressEditorChange = false;
+    let lastSearchQuery = '';
+    const editorViewStates = Object.create(null);
+    textarea.value = files[active];
+    /* =====================================
+       INITIALIZE CODEMIRROR
+    ===================================== */
+    if (window.CodeMirror) {
+      cm = CodeMirror.fromTextArea(textarea, {
+        mode: INFO[active].mode,
+        theme:
+          document.documentElement.dataset.theme === 'light'
+            ? 'default'
+            : 'material-darker',
+        lineNumbers: true,
+        indentUnit: 2,
+        tabSize: 2,
+        indentWithTabs: false,
+        lineWrapping: true,
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        autoCloseTags: true,
+        extraKeys: {
+          'Tab': editor => {
+            if (editor.somethingSelected()) {
+              editor.indentSelection('add');
+            } else {
+              editor.replaceSelection(' '.repeat(editor.getOption('indentUnit')), 'end', '+input');
+            }
+          },
+          'Shift-Tab': editor => editor.indentSelection('subtract'),
+          'Ctrl-S': () => save(),
+          'Cmd-S': () => save(),
+          'Ctrl-Enter': () => run(),
+          'Cmd-Enter': () => run(),
+          'Ctrl-/': editor => editor.toggleComment(),
+          'Cmd-/': editor => editor.toggleComment(),
+          'Ctrl-F': () => findInEditor(0),
+          'Cmd-F': () => findInEditor(0),
+          'Ctrl-G': () => findInEditor(1),
+          'Cmd-G': () => findInEditor(1),
+          'Ctrl-Shift-G': () => findInEditor(-1),
+          'Cmd-Shift-G': () => findInEditor(-1)
+        }
+      });
+      cm.on('change', () => {
+        if (!suppressEditorChange) changed();
+      });
+      cm.on('cursorActivity', updateCursor);
+    } else {
+      textarea.addEventListener('input', changed);
+      textarea.addEventListener('keyup', updateCursor);
+      textarea.addEventListener('click', updateCursor);
+      textarea.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        event.preventDefault();
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const value = textarea.value;
+        if (start !== end && value.slice(start, end).includes('\n') && !event.shiftKey) {
+          const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+          const selected = value.slice(lineStart, end).replace(/^/gm, '  ');
+          textarea.setRangeText(selected, lineStart, end, 'select');
+          textarea.selectionStart = lineStart;
+          textarea.selectionEnd = lineStart + selected.length;
+        } else if (event.shiftKey) {
+          const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+          const lineEndAt = value.indexOf('\n', start);
+          const endOfLine = lineEndAt === -1 ? value.length : lineEndAt;
+          const line = value.slice(lineStart, endOfLine);
+          const removed = line.startsWith('  ') ? 2 : (line.startsWith(' ') ? 1 : 0);
+          if (removed) {
+            textarea.setRangeText(line.slice(removed), lineStart, endOfLine, 'preserve');
+            textarea.selectionStart = Math.max(lineStart, start - removed);
+            textarea.selectionEnd = Math.max(textarea.selectionStart, end - removed);
+          }
+        } else {
+          textarea.setRangeText('  ', start, end, 'end');
+        }
+        changed();
+      });
+    }
+    const editorValue = () =>
+      cm ? cm.getValue() : textarea.value;
+    function setEditor(value) {
+      if (!cm) {
+        textarea.value = value;
+        return;
+      }
+      suppressEditorChange = true;
+      try {
+        cm.setValue(value);
+      } finally {
+        suppressEditorChange = false;
+      }
+    }
+    function rememberEditorView(key) {
+      if (!cm) {
+        editorViewStates[key] = {
+          start: textarea.selectionStart,
+          end: textarea.selectionEnd,
+          scrollTop: textarea.scrollTop,
+          scrollLeft: textarea.scrollLeft
+        };
+        return;
+      }
+      editorViewStates[key] = {
+        cursor: cm.getCursor(),
+        anchor: cm.getCursor('anchor'),
+        head: cm.getCursor('head'),
+        scroll: cm.getScrollInfo()
+      };
+    }
+    function restoreEditorView(key) {
+      const state = editorViewStates[key];
+      if (!state) {
+        if (cm) {
+          cm.setCursor({ line: 0, ch: 0 });
+          cm.scrollTo(0, 0);
+        } else {
+          textarea.setSelectionRange(0, 0);
+          textarea.scrollTop = 0;
+          textarea.scrollLeft = 0;
+        }
+        return;
+      }
+      if (!cm) {
+        textarea.setSelectionRange(state.start || 0, state.end || state.start || 0);
+        textarea.scrollTop = state.scrollTop || 0;
+        textarea.scrollLeft = state.scrollLeft || 0;
+        return;
+      }
+      if (state.anchor && state.head) cm.setSelection(state.anchor, state.head);
+      else if (state.cursor) cm.setCursor(state.cursor);
+      if (state.scroll) cm.scrollTo(state.scroll.left, state.scroll.top);
+    }
+    function findInEditor(direction = 0) {
+      if (!cm || typeof cm.getSearchCursor !== 'function') {
+        setStatus('Search needs the CodeMirror editor library');
+        return;
+      }
+      if (direction === 0 || !lastSearchQuery) {
+        const query = window.prompt('Find text in the current file:', lastSearchQuery);
+        if (query === null) return;
+        if (!query) {
+          setStatus('Enter text to search');
+          return;
+        }
+        lastSearchQuery = query;
+      }
+      const start = direction < 0
+        ? { line: cm.lastLine(), ch: cm.getLine(cm.lastLine()).length }
+        : cm.getCursor('to');
+      let cursor = cm.getSearchCursor(lastSearchQuery, start, { caseFold: true });
+      let found = direction < 0 ? cursor.findPrevious() : cursor.findNext();
+      if (!found) {
+        const wrapStart = direction < 0
+          ? { line: cm.lastLine(), ch: cm.getLine(cm.lastLine()).length }
+          : { line: 0, ch: 0 };
+        cursor = cm.getSearchCursor(lastSearchQuery, wrapStart, { caseFold: true });
+        found = direction < 0 ? cursor.findPrevious() : cursor.findNext();
+      }
+      if (found) {
+        cm.setSelection(cursor.from(), cursor.to());
+        cm.scrollIntoView({ from: cursor.from(), to: cursor.to() }, 100);
+        setStatus('Found: ' + lastSearchQuery);
+      } else {
+        setStatus('No matches for: ' + lastSearchQuery);
+      }
+    }
+    /* =====================================
+       STATUS AND CONSOLE
+    ===================================== */
+    const setStatus = message => {
+      $('statusText').textContent = '● ' + message;
+    };
+    function addLog(message, level = 'info') {
+      const row = document.createElement('div');
+      row.className = 'log-line ' + level;
+      row.textContent = String(message);
+      $('consoleLog').append(row);
+      $('consoleLog').scrollTop =
+        $('consoleLog').scrollHeight;
+    }
+    function clearLog() {
+      $('consoleLog').replaceChildren();
+    }
+    /* =====================================
+       SAVE PROJECT
+    ===================================== */
+    function save(options = {}) {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      files[active] = editorValue();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+        setStatus(options.quiet ? 'Auto-saved in this browser' : 'Project saved in this browser');
+        return true;
+      } catch (error) {
+        setStatus('Browser storage unavailable');
+        addLog('Could not save to browser storage. Export a copy with Download before closing the page.', 'warn');
+        return false;
+      }
+    }
+    function scheduleSave() {
+      if (saveTimer) clearTimeout(saveTimer);
+      setStatus('Unsaved changes · saving automatically...');
+      saveTimer = setTimeout(() => save({ quiet: true }), 450);
+    }
+    function changed() {
+      if (suppressEditorChange) return;
+      files[active] = editorValue();
+      scheduleSave();
+      updateCursor();
+      if (
+        !['cpp', 'php', 'java'].includes(active) &&
+        $('autoPreview').checked
+      ) {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(runWeb, 650);
+      }
+    }
+    /* =====================================
+       CURSOR POSITION
+    ===================================== */
+    function updateCursor() {
+      if (cm) {
+        const pos = cm.getCursor();
+        $('cursorPos').textContent =
+          `Ln ${pos.line + 1}, Col ${pos.ch + 1} · ${cm.lineCount()} lines`;
+      } else {
+        const lines = textarea.value
+          .slice(0, textarea.selectionStart)
+          .split('\n');
+        $('cursorPos').textContent =
+          `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1} · ${textarea.value.split('\n').length} lines`;
+      }
+    }
+    /* =====================================
+       FILE SWITCHING
+    ===================================== */
+    function updateEditorHeading(key) {
+      const heading = $('editorTitle');
+      heading.replaceChildren();
+      if (key === 'html') {
+        const tags = document.createElement('span');
+        tags.className = 'editor-language-tags';
+        tags.setAttribute('aria-label', 'HTML, CSS and JavaScript');
+        [
+          ['HTML', 'html-tag'],
+          ['CSS', 'css-tag'],
+          ['JS', 'js-tag']
+        ].forEach(([label, className]) => {
+          const tag = document.createElement('span');
+          tag.className = 'editor-language-tag ' + className;
+          tag.textContent = label;
+          tags.append(tag);
+        });
+        const fileName = document.createElement('span');
+        fileName.className = 'editor-file-name';
+        fileName.textContent = INFO[key].name;
+        heading.append(tags, fileName);
+      } else {
+        heading.textContent = INFO[key].label + ' · ' + INFO[key].name;
+      }
+    }
+    function openFile(key) {
+      if (!INFO[key] || key === active) return;
+      rememberEditorView(active);
+      save({ quiet: true });
+      clearTimeout(previewTimer);
+      active = key;
+      document.querySelectorAll('[data-file]')
+        .forEach(button => {
+          button.classList.toggle(
+            'active',
+            button.dataset.file === key
+          );
+        });
+      setEditor(files[key]);
+      if (cm) {
+        cm.setOption('mode', INFO[key].mode);
+        restoreEditorView(key);
+        cm.refresh();
+        cm.focus();
+      } else {
+        restoreEditorView(key);
+      }
+      updateEditorHeading(key);
+      $('languageName').textContent =
+        INFO[key].label;
+      $('footerFile').textContent =
+        `${INFO[key].label} • ${INFO[key].name}`;
+      const isCompiled = ['cpp', 'php', 'java'].includes(key);
+      $('preview').hidden = isCompiled;
+      $('cppNotice').style.display = isCompiled ? 'flex' : 'none';
+      $('stdinBox').style.display = isCompiled ? 'block' : 'none';
+      $('autoPreview').parentElement.hidden = isCompiled;
+      $('compiledSymbol').textContent = INFO[key].label;
+      $('compiledTitle').textContent = INFO[key].label + ' Compiler';
+      $('compiledDescription').textContent =
+        'Write your ' + INFO[key].label + ' program, add optional input below, then click Run to see output.';
+      $('previewTitle').textContent = isCompiled
+        ? '◉ ' + INFO[key].label.toUpperCase() + ' PROGRAM'
+        : '◉ LIVE PREVIEW · HTML / CSS / JS';
+      updateCursor();
+      if (!isCompiled) {
+        runWeb();
+      }
+    }
+    /* =====================================
+       PREVIEW CONSOLE MESSAGES
+    ===================================== */
+    window.addEventListener('message', event => {
+      if (
+        event.source !==
+        $('preview').contentWindow
+      ) {
+        return;
+      }
+      const data = event.data;
+      if (
+        !data ||
+        data.codeplay !== true ||
+        data.id !== previewId
+      ) {
+        return;
+      }
+      addLog(data.text, data.level);
+    });
+    /* =====================================
+       CREATE WEB PREVIEW
+    ===================================== */
+    function unwrapHTMLForPreview(source) {
+      let html = String(source ?? '').replace(/^\uFEFF/, '');
+      const fenced = html.match(
+        /^\s*```(?:html)?[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/i
+      );
+      if (fenced) html = fenced[1];
+      return html.replace(
+        /^\s*html[ \t]*\r?\n(?=\s*<(?:!doctype\b|[a-z][\w:-]*\b))/i,
+        ''
+      );
+    }
+
+    function makePreviewHTML(id) {
+      // The bridge is inserted before the user's scripts so console/errors are captured.
+      // Build closing tags dynamically to avoid ending this page's own script element.
+      const lt = String.fromCharCode(60);
+      const scriptOpen = lt + 'script>';
+      const scriptClose = lt + '/script>';
+      const bridge = scriptOpen + `
+        (() => {
+          const id = ${id};
+          const send = (level, text) =>
+            parent.postMessage({codeplay:true,id,level,text}, '*');
+          const format = value => {
+            if (typeof value === 'string') return value;
+            try { return JSON.stringify(value, null, 2) ?? String(value); }
+            catch { return String(value); }
+          };
+          ['log','info','warn','error'].forEach(level => {
+            const original = console[level].bind(console);
+            console[level] = (...args) => {
+              send(level, args.map(format).join(' '));
+              original(...args);
+            };
+          });
+          addEventListener('error', event =>
+            send('error', event.message + ' (line ' + event.lineno + ')'));
+          addEventListener('unhandledrejection', event =>
+            send('error', format(event.reason)));
+        })();
+      ` + scriptClose;
+      let html = unwrapHTMLForPreview(files.html);
+      if (/<head\b[^>]*>/i.test(html)) {
+        html = html.replace(/<head\b[^>]*>/i, match => match + bridge);
+      } else {
+        html = '<!doctype html>' + lt + 'html>' + lt + 'head>' + bridge +
+          lt + '/head>' + lt + 'body>' + html + lt + '/body>' + lt + '/html>';
+      }
+      return html;
+    }
+    /* =====================================
+       RUN COMBINED HTML / CSS / JAVASCRIPT
+    ===================================== */
+    function runWeb() {
+      if (['cpp', 'php', 'java'].includes(active)) return;
+      clearTimeout(previewTimer);
+      files[active] = editorValue();
+      const id = ++previewId;
+      clearLog();
+      addLog('Building the combined HTML, CSS and JavaScript preview...', 'info');
+      $('preview').onload = () => {
+        if (id !== previewId) return;
+        setStatus('Website preview updated');
+      };
+      $('preview').srcdoc = makePreviewHTML(id);
+    }
+    /* =====================================
+       UNIFIED ONLINE C++ / PHP / JAVA RUNNER
+       Judge0 CE language IDs:
+       C++ GCC 9.2.0 = 54
+       Java OpenJDK 13.0.1 = 62
+       PHP 7.4.1 = 68
+       ===================================== */
+    const JUDGE0_ENDPOINT = 'https://ce.judge0.com';
+    const JUDGE0_LANGUAGE_IDS = {
+      cpp: 54,
+      java: 62,
+      php: 68
+    };
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function fetchCompilerRequest(url, options = {}, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, {
+          ...options,
+          mode: 'cors',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function readCompilerResponse(response) {
+      const raw = await response.text();
+      let data = {};
+      if (raw) {
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          data = { message: raw.slice(0, 1200) };
+        }
+      }
+      if (!response.ok) {
+        const detail = data.error || data.message || data.detail || response.statusText || 'Unknown compiler error';
+        let hint = '';
+        if (response.status === 401 || response.status === 403) {
+          hint = ' The compiler service is requesting authentication.';
+        } else if (response.status === 429) {
+          hint = ' The public compiler is rate-limiting requests. Please retry later.';
+        } else if (response.status === 503) {
+          hint = ' The compiler queue is currently full or unavailable. Please retry shortly.';
+        }
+        throw new Error('HTTP ' + response.status + ': ' + detail + hint);
+      }
+      return data;
+    }
+
+    async function runJudge0(key) {
+      if (compileBusy || !Object.prototype.hasOwnProperty.call(JUDGE0_LANGUAGE_IDS, key)) return;
+      compileBusy = true;
+      $('runBtn').disabled = true;
+      $('runBtn').textContent = 'Running...';
+      clearLog();
+      addLog('Connecting to the online ' + INFO[key].label + ' compiler...', 'info');
+      setStatus('Compiling ' + INFO[key].label + '...');
+
+      try {
+        // Submit source code and stdin to the same compiler service for every compiled language.
+        const submitResponse = await fetchCompilerRequest(
+          JUDGE0_ENDPOINT + '/submissions/?base64_encoded=false&wait=false',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              source_code: files[key],
+              language_id: JUDGE0_LANGUAGE_IDS[key],
+              stdin: $('stdin').value || '',
+              cpu_time_limit: 5,
+              cpu_extra_time: 1,
+              wall_time_limit: 10,
+              memory_limit: 256000
+            })
+          },
+          20000
+        );
+        const submitted = await readCompilerResponse(submitResponse);
+        if (!submitted.token) {
+          throw new Error(submitted.error || submitted.message || 'The compiler did not return a submission token.');
+        }
+
+        addLog('Code accepted. Waiting for compilation and execution...', 'info');
+        let result = null;
+        const maxAttempts = 50;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          await wait(600);
+          const pollResponse = await fetchCompilerRequest(
+            JUDGE0_ENDPOINT + '/submissions/' + encodeURIComponent(submitted.token) +
+              '?base64_encoded=false&fields=stdout,stderr,compile_output,message,status,status_id,time,memory,token',
+            { headers: { 'Accept': 'application/json' } },
+            15000
+          );
+          const pollData = await readCompilerResponse(pollResponse);
+          const statusId = Number(pollData.status_id || pollData.status?.id || 0);
+          if (statusId === 1 || statusId === 2 || !statusId) {
+            if (pollData.error || pollData.message) {
+              throw new Error(pollData.error || pollData.message);
+            }
+            continue;
+          }
+          result = pollData;
+          break;
+        }
+
+        if (!result) {
+          addLog('The compiler has not finished within 30 seconds. Your submission may still be queued. Please click Run again shortly.', 'warn');
+          setStatus(INFO[key].label + ' is still processing');
+          return;
+        }
+
+        clearLog();
+        const statusId = Number(result.status_id || result.status?.id || 0);
+        const statusText = result.status?.description || 'Finished';
+        if (result.compile_output) addLog(result.compile_output, 'error');
+        if (result.stdout) addLog(result.stdout, 'success');
+        if (result.stderr) addLog(result.stderr, 'error');
+        if (result.message) addLog(result.message, 'warn');
+
+        if (!result.compile_output && !result.stdout && !result.stderr && !result.message) {
+          addLog('(Program finished without producing output.)', 'info');
+        }
+
+        if (statusId === 3) {
+          addLog(statusText + (result.time ? ' · ' + result.time + 's' : ''), 'success');
+          setStatus(INFO[key].label + ' execution complete');
+        } else {
+          addLog('Execution result: ' + statusText, 'error');
+          setStatus(INFO[key].label + ' finished with errors');
+        }
+      } catch (error) {
+        let message = error?.message || String(error);
+        if (error?.name === 'AbortError') {
+          message = 'The compiler request timed out. Check your internet connection and try again.';
+        } else if (/failed to fetch|networkerror|load failed/i.test(message)) {
+          message = 'The browser could not reach the compiler service. Check your internet connection, VPN/firewall, and browser console for a CORS or network error.';
+        }
+        addLog('Could not run ' + INFO[key].label + ': ' + message, 'error');
+        addLog('The editor and preview are local, but C++, PHP and Java run on the external Judge0 CE service. It must be reachable from your browser.', 'warn');
+        setStatus(INFO[key].label + ' compiler unavailable');
+      } finally {
+        compileBusy = false;
+        $('runBtn').disabled = false;
+        $('runBtn').textContent = '▶ Run';
+      }
+    }
+
+    /* =====================================
+       RUN CURRENT FILE
+    ===================================== */
+    function run() {
+      save({ quiet: true });
+      if (Object.prototype.hasOwnProperty.call(JUDGE0_LANGUAGE_IDS, active)) {
+        runJudge0(active);
+      } else {
+        runWeb();
+      }
+    }
+    /* The shared navigation owns theme and menu buttons. Keep the editor palette in sync. */
+    function syncEditorTheme() {
+      if (cm) cm.setOption('theme',
+        document.documentElement.dataset.theme === 'light' ? 'default' : 'material-darker');
+    }
+    syncEditorTheme();
+    new MutationObserver(syncEditorTheme).observe(document.documentElement,
+      {attributes:true, attributeFilter:['data-theme']});
+    /* =====================================
+       FILE TAB BUTTONS
+    ===================================== */
+    document.querySelectorAll('[data-file]')
+      .forEach(button => {
+        button.addEventListener(
+          'click',
+          () => openFile(button.dataset.file)
+        );
+      });
+    /* =====================================
+       MAIN ACTION BUTTONS
+    ===================================== */
+    $('runBtn').addEventListener(
+      'click',
+      run
+    );
+    $('saveBtn').addEventListener(
+      'click',
+      save
+    );
+    $('clearBtn').addEventListener(
+      'click',
+      clearLog
+    );
+    /* =====================================
+       DOWNLOAD FILE
+    ===================================== */
+    $('downloadBtn').addEventListener(
+      'click',
+      () => {
+        files[active] = editorValue();
+        const blob = new Blob(
+          [files[active]],
+          {
+            type: 'text/plain;charset=utf-8'
+          }
+        );
+        const url =
+          URL.createObjectURL(blob);
+        const link =
+          document.createElement('a');
+        link.href = url;
+        link.download = INFO[active].name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(
+          () => URL.revokeObjectURL(url),
+          1000
+        );
+        setStatus(
+          'Downloaded ' +
+          INFO[active].name
+        );
+      }
+    );
+    /* =====================================
+       RESET PROJECT
+    ===================================== */
+    $('resetBtn').addEventListener(
+      'click',
+      () => {
+        if (
+          !confirm(
+            'Reset the combined HTML/CSS/JS project and the C++, PHP and Java starter files? Your edits will be lost.'
+          )
+        ) {
+          return;
+        }
+        files = { ...STARTER };
+        setEditor(files[active]);
+        save();
+        clearLog();
+        addLog(
+          'All starter code restored for HTML, CSS, JavaScript, C++, PHP and Java.',
+          'info'
+        );
+        if (['cpp', 'php', 'java'].includes(active)) {
+          run();
+        } else {
+          runWeb();
+        }
+      }
+    );
+    /* =====================================
+       AUTOMATIC PREVIEW
+    ===================================== */
+    $('autoPreview').addEventListener(
+      'change',
+      event => {
+        if (
+          event.target.checked &&
+          !['cpp', 'php', 'java'].includes(active)
+        ) {
+          runWeb();
+        }
+      }
+    );
+    /* =====================================
+       KEYBOARD SHORTCUTS
+    ===================================== */
+    document.addEventListener(
+      'keydown',
+      event => {
+        const modifier = event.ctrlKey || event.metaKey;
+        // CodeMirror owns these shortcuts when it is loaded. This document-level
+        // fallback is only for the plain textarea editor, preventing double runs.
+        if (!cm && modifier && event.key.toLowerCase() === 's') {
+          event.preventDefault();
+          save();
+        }
+        if (!cm && modifier && event.key === 'Enter') {
+          event.preventDefault();
+          run();
+        }
+        if (!cm && modifier && event.key.toLowerCase() === 'f') {
+          event.preventDefault();
+          const query = window.prompt('Find text in the current file:');
+          if (query) {
+            const startAt = textarea.selectionEnd;
+            const index = textarea.value.toLowerCase().indexOf(query.toLowerCase(), startAt);
+            const wrapped = index < 0 ? textarea.value.toLowerCase().indexOf(query.toLowerCase()) : index;
+            if (wrapped >= 0) {
+              textarea.focus();
+              textarea.setSelectionRange(wrapped, wrapped + query.length);
+              setStatus('Found: ' + query);
+            } else {
+              setStatus('No matches for: ' + query);
+            }
+          }
+        }
+      }
+    );
+    window.addEventListener('beforeunload', () => {
+      if (saveTimer) save({ quiet: true });
+    });
+    /* =====================================
+       INITIALIZE APPLICATION
+    ===================================== */
+    $('assistantBtn').addEventListener('click', () => {
+      const orb = document.getElementById('bscpe-ai-orb');
+      if (orb && window.BSCPE_AI_READY) {
+        orb.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true}));
+      } else {
+        addLog('AI Assistant could not open. Place ai-assistant.js and ai-assistant.html next to codeplay.html, and open your site through its local server.', 'warn');
+        setStatus('Holo AI companion files are missing');
+      }
+    });
+    if (recoveredCorruptProject) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(files)); } catch {}
+      addLog('Recovered the HTML editor from an accidentally pasted CodePlay page. A backup was saved in browser storage.', 'warn');
+    }
+    $('stdin').value = 'Student';
+    updateCursor();
+    runWeb();
+  </script>
+
+
+<!-- Same Holo AI files used by the BSCPE Hub Index page. -->
+<script src="ai-assistant.js?v=20" defer></script>
+</body>
+</html>css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/theme/material-darker.min.css">
   <script>
     try {
