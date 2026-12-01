@@ -1182,7 +1182,8 @@ export function createApp({
           display_name:displayName.trim().slice(0, 80)
         }}).replace(/</g, "\\u003c");
         const boot = `<script id="bscpe-server-session" type="application/json">${data}</script>`;
-        let html = body.toString("utf8").replace(/<head\b[^>]*>/i, head => head + boot);
+        const themeBoot = `<script>(()=>{try{const root=document.documentElement;root.dataset.theme=localStorage.getItem("bscpeTheme")==="light"?"light":"dark";const palette=localStorage.getItem("bscpePalette");if(["ocean","amethyst","black"].includes(palette))root.dataset.palette=palette;else delete root.dataset.palette;}catch{document.documentElement.dataset.theme="dark";delete document.documentElement.dataset.palette;}})();</script>`;
+        let html = body.toString("utf8").replace(/<head\b[^>]*>/i, head => head + boot + themeBoot);
         // ONE shared navigation for every approved website page, without editing
         // Portfolio, Quiz, Flappy, Color Game, etc. individually.
         // Pages already converted (Index) are left alone to avoid a duplicate menu.
