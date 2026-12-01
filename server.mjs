@@ -49,8 +49,8 @@ const MIME = {
 };
 // Shared community notes, positions, and drawing marks. No credentials in browser.
 function createIdeaWall({root = ROOT, maxNotes = 180, maxMarks = 600} = {}) {
-  const file = resolve(root, 'data', 'bscpe-ideas.json');
-  const artFile = resolve(root, 'data', 'bscpe-wall-art.json');
+  const file = resolve(root, 'BSCPE-HUB-GITHUB', 'data', 'bscpe-ideas.json');
+const artFile = resolve(root, 'BSCPE-HUB-GITHUB', 'data', 'bscpe-wall-art.json');
   const cooldown = new Map(), artCooldown = new Map();
   let serial = Promise.resolve();
   const respond = (res, code, data) => {
@@ -107,6 +107,22 @@ function createIdeaWall({root = ROOT, maxNotes = 180, maxMarks = 600} = {}) {
     }
     if (req.method !== 'GET' && (req.headers.origin !== origin || req.headers['x-requested-with'] !== 'BSCPE-Hub')) {
       respond(res,403,{error:'Request origin is not allowed'});return true;
+    }
+        if (req.method === 'GET' && path === 'api/ideas/public') {
+      try {
+        const data = await enqueue(async () => ({
+          notes: await readArray(file),
+          art: await readArray(artFile)
+        }));
+        respond(res, 200, {
+          notes: data.notes.slice(0, maxNotes),
+          art: data.art.slice(-maxMarks)
+        });
+      } catch (error) {
+        console.error('[BSCPE Idea Wall]', error);
+        respond(res, 500, {error:'Idea Wall is temporarily unavailable'});
+      }
+      return true;
     }
     const result = await verifyUser();
     if (result.code !== 200 || !result.account?.id) {
