@@ -107,6 +107,28 @@
     });
 
     const themeButton = $('themeToggle');
+    let themeTransitionTimer;
+    const withThemeTransition = update => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        update();
+        return;
+      }
+
+      const currentPage = location.pathname.split('/').pop().toLowerCase();
+      if (currentPage === 'spotify.html' &&
+          typeof document.startViewTransition === 'function') {
+        document.startViewTransition(update);
+        return;
+      }
+
+      const root = document.documentElement;
+      root.classList.add('theme-transitioning');
+      update();
+      window.clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = window.setTimeout(() => {
+        root.classList.remove('theme-transitioning');
+      }, 240);
+    };
 
     const setTheme = mode => {
       document.documentElement.dataset.theme = mode;
@@ -119,8 +141,10 @@
 
     themeButton.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-      setTheme(next);
-      storage.set('bscpeTheme', next);
+      withThemeTransition(() => {
+        setTheme(next);
+        storage.set('bscpeTheme', next);
+      });
     });
 
     const colorBtn = $('colorMenuBtn');
@@ -284,7 +308,10 @@
 
     window.addEventListener('storage', e => {
       if (e.key === 'bscpeTheme' || e.key === null) {
-        setTheme(storage.get('bscpeTheme') === 'light' ? 'light' : 'dark');
+        const next = storage.get('bscpeTheme') === 'light' ? 'light' : 'dark';
+        if (document.documentElement.dataset.theme !== next) {
+          withThemeTransition(() => setTheme(next));
+        }
       }
       if (e.key === 'bscpePalette' || e.key === null) paint(storage.get('bscpePalette'));
 
