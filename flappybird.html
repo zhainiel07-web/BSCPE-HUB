@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="BSCPE Hub Flappy Bird Evolution — Play the arcade flying game.">
+<title>Flappy Bird Evolution — BSCPE HUB</title>
+<script src="bscpe-local.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+try {
+  document.documentElement.dataset.theme =
+    localStorage.getItem("bscpeTheme") === "light"
+      ? "light"
+      : "dark";
+} catch {
+  document.documentElement.dataset.theme = "dark";
+}
+</script>
+<style>
+/* ==========================================
+   BSCPE HUB COLOR THEME
+   ========================================== */
+:root {
+  color-scheme: dark;
+  --bg: #070909;
+  --surface: #19221f;
+  --text: #eef4f1;
+  --muted: #a6b7af;
+  --line: #65efda26;
+  --accent: #65efda;
+  --nav: #111816ef;
+  --accent-wash: #65efda20;
+  --accent-edge: #65efda27;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef5f1;
+  --surface: #ffffff;
+  --text: #0a1410;
+  --muted: #496157;
+  --line: #10221b28;
+  --accent: #087b65;
+  --nav: #eef5f1f2;
+  --accent-wash: #087b6520;
+  --accent-edge: #087b6527;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.7 Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button, input {
+  font: inherit;
+}
+button {
+  color: inherit;
+  cursor: pointer;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  line-height: 1.1;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+.wrap {
+  width: min(100%,1200px);
+  margin-inline: auto;
+  padding-inline: clamp(22px,5vw,64px);
+}
+.accent {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+}
+.mono, .eyebrow {
+  font: 500 11px/1.6 var(--display);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.eyebrow b {
+  color: var(--accent);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  left: 20px;
+  top: -80px;
+  padding: 10px 18px;
+  z-index: 500;
+  background: var(--text);
+  color: var(--bg);
+}
+.skip-link:focus {
+  top: 12px;
+}
+/* ==========================================
+   BUTTONS
+   ========================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 25px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    color .2s,
+    background .2s,
+    border-color .2s,
+    transform .25s var(--ease);
+}
+.btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.btn:active {
+  transform: scale(.97);
+}
+.btn-solid {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.btn-solid:hover {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition:
+    color .2s,
+    border-color .2s,
+    transform .2s;
+}
+.icon-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.icon-btn:active {
+  transform: scale(.96);
+}
+/* ==========================================
+   CENTERED NAVIGATION BAR
+   ========================================== */
+
+
+/* Center links independently of logo and profile */
+
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font: 700 14px/1 var(--display);
+  letter-spacing: .06em;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================
+   PROFILE MENU
+   ========================================== */
+
+
+.avatar-large img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+
+
+/* ==========================================
+   MOBILE MENU
+   ========================================== */
+
+
+
+
+
+
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  z-index: 110;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+/* ==========================================
+   WAVY PORTFOLIO BACKGROUND
+   ========================================== */
+.arcade-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 12% 23%,
+      color-mix(in srgb, var(--accent) 4%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 88% 76%,
+      color-mix(in srgb, var(--accent) 4%, transparent),
+      transparent 48%
+    );
+}
+.arcade-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--accent) 15%, transparent) .7px,
+      transparent .7px
+    );
+  background-size: 34px 34px;
+  opacity: .2;
+  -webkit-mask-image:
+    radial-gradient(
+      ellipse at center,
+      transparent 12%,
+      black
+    );
+  mask-image:
+    radial-gradient(
+      ellipse at center,
+      transparent 12%,
+      black
+    );
+}
+.arcade-atmosphere > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: .26;
+}
+.arcade-atmosphere .wave-faint {
+  opacity: .4;
+  stroke-width: .8;
+}
+.arcade-atmosphere .wave-dashed {
+  stroke-dasharray: 3 11;
+  opacity: .5;
+}
+.arcade-atmosphere .wave-dot {
+  fill: var(--accent);
+  stroke: none;
+  opacity: .9;
+}
+:root[data-theme="light"] .arcade-atmosphere {
+  background:
+    radial-gradient(
+      ellipse at 12% 23%,
+      color-mix(in srgb, var(--accent) 4%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 88% 76%,
+      color-mix(in srgb, var(--accent) 3%, transparent),
+      transparent 48%
+    );
+}
+:root[data-theme="light"] .arcade-atmosphere::before {
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--accent) 15%, transparent) .7px,
+      transparent .7px
+    );
+}
+:root[data-theme="light"] .arcade-atmosphere > svg {
+  opacity: .31;
+}
+/* ==========================================
+   CURSOR DOT
+   ========================================== */
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0;
+  display: none;
+  transform: translate3d(-30px,-30px,0);
+}
+@media screen and
+  (hover:hover) and
+  (pointer:fine) and
+  (prefers-reduced-motion:no-preference) {
+  .cursor-dot {
+    display: block;
+  }
+}
+/* ==========================================
+   COLOR GAME DESIGN
+   ========================================== */
+.game-wrapper {
+  flex:1;
+  width:calc(100% - 16px);
+  max-width:480px;
+  margin:104px auto 32px;
+  padding:16px 10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 12px 35px #0002;
+}
+.game-wrapper .eyebrow {
+  margin:4px 0 14px;
+  justify-content:center;
+  font-size:9px;
+}
+.game-wrapper h1 {
+  font:500 clamp(1.4rem,4vw,2.1rem)/1.1 var(--display);
+  letter-spacing:-.05em;
+  text-transform:uppercase;
+}
+.dev-tag {
+  color:var(--muted);
+  font-size:12px;
+  margin:10px 0 16px;
+}
+#game {
+  position:relative;
+  width:100%;
+  height:60vh;
+  min-height:420px;
+  max-height:580px;
+  overflow:hidden;
+  background:#121722;
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:inset 0 0 15px #0008;
+  touch-action:none;
+  user-select:none;
+  transition:background .8s;
+}
+#game.bg-0 {background:linear-gradient(#121722,#1e293b)}
+#game.bg-1 {background:linear-gradient(135deg,#1f1147,#3a1c71,#d76d77)}
+#game.bg-2 {background:linear-gradient(135deg,#0f2027,#203a43,#2c5364)}
+#game.bg-3 {background:linear-gradient(135deg,#23074d,#cc5333)}
+#game.bg-4 {background:linear-gradient(135deg,#0575e6,#021b79)}
+#ground {
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:35px;
+  background:#1e381f;
+  border-top:6px solid #4caf50;
+  z-index:8;
+}
+.cloud {
+  position:absolute;
+  background:#ffffffbf;
+  border-radius:50px;
+  z-index:2;
+  pointer-events:none;
+  animation:cloud-move linear infinite;
+}
+.cloud::before,.cloud::after {
+  content:"";
+  position:absolute;
+  background:#ffffffbf;
+  border-radius:50%;
+}
+.cloud::before {
+  top:-12px;
+  left:10px;
+  width:28px;
+  height:28px;
+}
+.cloud::after {
+  top:-18px;
+  right:10px;
+  width:36px;
+  height:36px;
+}
+#cloud1 {width:70px;height:24px;top:60px;animation-duration:14s}
+#cloud2 {width:90px;height:30px;top:130px;animation-duration:20s;animation-delay:-6s}
+#cloud3 {width:60px;height:20px;top:200px;animation-duration:11s;animation-delay:-9s}
+@keyframes cloud-move {
+  from {transform:translateX(480px)}
+  to {transform:translateX(-120px)}
+}
+#game.paused .cloud {animation-play-state:paused}
+#bird {
+  position:absolute;
+  top:0;
+  left:0;
+  width:44px;
+  height:44px;
+  z-index:5;
+  will-change:transform,width,height;
+}
+#bird svg {width:100%;height:100%;display:block}
+.bird-art .bird-wing {
+  transform-box:fill-box;
+  transform-origin:50% 45%;
+  animation:bird-wing-flap .24s ease-in-out infinite alternate;
+}
+.bird-art .bird-core {
+  transform-box:fill-box;
+  transform-origin:50% 50%;
+  animation:bird-hover 1.25s ease-in-out infinite;
+}
+.bird-art .bird-detail {
+  stroke:var(--bird-accent);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#bird.evolving::before {
+  content:"";
+  position:absolute;
+  inset:-11px;
+  border:2px solid var(--accent);
+  border-radius:50%;
+  pointer-events:none;
+  animation:evolution-ring .72s cubic-bezier(.16,1,.3,1) both;
+}
+#bird.evolving svg {
+  animation:evolution-bloom .72s cubic-bezier(.16,1,.3,1) both;
+}
+#form-name.evolving {
+  animation:stage-label-pop .48s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes bird-wing-flap {
+  from {transform:rotate(-9deg) scaleY(.88)}
+  to {transform:rotate(9deg) scaleY(1.08)}
+}
+@keyframes bird-hover {
+  50% {transform:translateY(-1.5px)}
+}
+@keyframes evolution-ring {
+  from {transform:scale(.48);opacity:.95}
+  to {transform:scale(1.85);opacity:0}
+}
+@keyframes evolution-bloom {
+  0% {filter:brightness(.8) drop-shadow(0 0 0 transparent)}
+  35% {filter:brightness(1.9) drop-shadow(0 0 12px var(--accent))}
+  100% {filter:brightness(1) drop-shadow(0 0 4px var(--bird-accent))}
+}
+@keyframes stage-label-pop {
+  0% {opacity:.45;transform:translateY(5px) scale(.96)}
+  65% {opacity:1;transform:translateY(-2px) scale(1.04)}
+  100% {opacity:1;transform:translateY(0) scale(1)}
+}
+#bird.shielded::after {
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border:2px solid #00e5ff;
+  border-radius:50%;
+  box-shadow:0 0 8px #00e5ff;
+  animation:shield-pulse .8s infinite alternate;
+}
+@keyframes shield-pulse {
+  from {transform:scale(.95);opacity:.7}
+  to {transform:scale(1.05);opacity:1}
+}
+.pipe {
+  position:absolute;
+  top:0;
+  left:0;
+  width:60px;
+  z-index:4;
+  background:linear-gradient(90deg,#1b5e20,#76ff03 30%,#388e3c 75%,#0e3a11);
+  border:1px solid #76ff034d;
+  will-change:transform;
+}
+.topPipe::after,.bottomPipe::after {
+  content:"";
+  position:absolute;
+  left:-5px;
+  width:68px;
+  height:20px;
+  border:1px solid #76ff0366;
+  border-radius:4px;
+  background:linear-gradient(90deg,#1b5e20,#76ff03 35%,#388e3c 75%,#0e3a11);
+}
+.topPipe::after {bottom:-2px}
+.bottomPipe::after {top:-2px}
+.powerup {
+  position:absolute;
+  top:0;
+  left:0;
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  z-index:6;
+  font-size:18px;
+  will-change:transform;
+}
+.powerup.shield {background:#00b8d4d9;border:2px solid #80deea}
+.powerup.star {background:#ffc107d9;border:2px solid #ffe082}
+.powerup.slowmo {background:#9c27b0d9;border:2px solid #e1bee7}
+/* GAME HUD */
+#hud {
+  position:absolute;
+  top:10px;
+  left:10px;
+  right:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  z-index:10;
+}
+.score-box {
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:6px 12px;
+  font-size:12px;
+  line-height:1.35;
+  text-align:left;
+}
+#score {
+  color:var(--accent);
+  font-size:18px;
+  font-weight:800;
+}
+.speed-tag {
+  color:var(--accent);
+  font-size:11px;
+  font-weight:700;
+}
+#active-effects {display:flex;gap:6px;margin-top:4px}
+.effect-badge {
+  font-size:10px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--text);
+  border-radius:12px;
+  padding:2px 6px;
+}
+#pause-btn {
+  display:none;
+  padding:8px 14px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--accent);
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+}
+#form-name {
+  position:absolute;
+  top:75px;
+  left:0;
+  right:0;
+  z-index:10;
+  text-align:center;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
+  color:var(--accent);
+  pointer-events:none;
+}
+/* GAME MENU */
+#message {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:100;
+  width:calc(100% - 32px);
+  max-width:340px;
+  padding:24px 20px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 16px 45px #0005;
+}
+#message h2 {
+  color:var(--text);
+  font:500 1.6rem/1.15 var(--display);
+  margin-bottom:8px;
+}
+#msg-desc {
+  color:var(--muted);
+  font-size:.92rem;
+  line-height:1.55;
+}
+#message.game-over-panel {
+  border:2px solid var(--accent);
+  animation:game-over-pop .3s ease-out;
+}
+#message.game-over-panel h2 {
+  color:var(--accent);
+  font-size:1.85rem;
+  text-transform:uppercase;
+}
+@keyframes game-over-pop {
+  from {transform:translate(-50%,-50%) scale(.7);opacity:0}
+  to {transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+.diff-container {margin:14px 0}
+.diff-title {
+  color:var(--muted);
+  font-size:.78rem;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.diff-btn-group {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+}
+.diff-btn {
+  min-height:40px;
+  padding:10px 16px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  color:var(--muted);
+  background:var(--bg);
+  font-size:12px;
+  font-weight:600;
+}
+.diff-btn:hover,.diff-btn.active {
+  color:var(--accent);
+  border-color:var(--accent);
+}
+.action-btn {
+  width:100%;
+  min-height:50px;
+  margin-top:12px;
+  padding:14px 20px;
+  border:1px solid var(--text);
+  border-radius:999px;
+  background:var(--text);
+  color:var(--bg);
+  font-weight:700;
+  font-size:13px;
+}
+.action-btn:hover {
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.instructions {
+  margin-top:12px;
+  font-size:11px;
+  color:var(--muted);
+}
+/* =====================================
+   CENTERED FOOTER
+   NO SOCIALS / NO BACK TO HOME
+   ===================================== */
+.footer-inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 26px 0 32px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+}
+/* ==========================================
+   PROFILE EDITOR
+   ========================================== */
+.modal {
+  width: min(520px,calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: auto;
+  padding: 0;
+}
+.modal[open] {
+  animation: panel-in .35s var(--ease) both;
+}
+.modal::backdrop {
+  background: #000b;
+  backdrop-filter: blur(7px);
+}
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  background: var(--surface);
+  font-size: 22px;
+}
+.profile-cover {
+  height: 112px;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 70%
+    ),
+    var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+:root[data-theme="light"] .profile-cover {
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 70%
+    ),
+    var(--bg);
+}
+.profile-content {
+  padding: 0 30px 30px;
+}
+.avatar-large {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin-top: -50px;
+  margin-bottom: 20px;
+  border: 4px solid var(--surface);
+  outline: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--accent);
+  overflow: hidden;
+}
+.avatar-large::after {
+  content: "Change";
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2px 0;
+  background: #000b;
+  color: white;
+  text-align: center;
+  font-size: 10px;
+}
+#avatarContent {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+#avatarContent svg {
+  width: 46px;
+  height: 46px;
+}
+#profileModalNameDisplay {
+  font: 600 26px/1.2 var(--display);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.profile-content label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 16px;
+}
+.modal-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.form-error {
+  min-height: 20px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--accent);
+}
+.profile-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px #0004;
+  font-size: 13px;
+}
+/* ==========================================
+   ANIMATIONS (NO LOADING DELAY)
+   ========================================== */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+@media (max-width:1100px) {
+  
+  
+}
+@media (max-width:820px) {
+  
+  
+  
+  .game-wrapper {
+    margin-top: 88px;
+    padding-top: 24px;
+  }
+}
+@media (max-width:560px) {
+  .brand {
+    font-size: 12px;
+    gap: 6px;
+  }
+  
+  
+  
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .profile-content {
+    padding-inline: 22px;
+  }
+}
+@media (max-height:520px) and (max-width:820px) {
+  
+  
+}
+@media (prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .arcade-atmosphere, .scroll-progress, .modal, .toast, .start-btn{
+    display: none !important;
+  }
+  .game-wrapper {
+    margin-top: 0;
+    padding-top: 10px;
+  }
+  #game {
+    box-shadow: none;
+  }
+}
+</style>
+<style id="flappy-index-sidebar-base">
+/* Left navigation — keep the existing header, account menu and all animations. */
+:root{--sidebar-width:240px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#main,#footer{margin-left:var(--sidebar-width)}
+#footer{width:auto;max-width:none}
+/* Prevent oversized assembly heading from pushing the layout horizontally. */
+.assembly-title{width:min(100%,calc(100vw - var(--sidebar-width) - 110px))}
+</style>
+<style id="flappy-index-sidebar-expanded">
+/* Fixed navigation positioning and smooth icon-only collapse. */
+:root{--sidebar-width:270px;--sidebar-expanded-width:270px;--sidebar-collapsed-width:78px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Make the top header and page exactly follow the sidebar width. */
+
+
+
+#main,#footer{margin-left:var(--sidebar-width);transition:margin-left .32s cubic-bezier(.16,1,.3,1)}
+#footer{width:auto;max-width:none}
+.assembly-title{max-width:100%;width:min(100%,calc(100vw - var(--sidebar-width) - 85px))}
+/* Collapsed rail: keep the icons visible and center them. */
+
+
+
+
+
+
+
+
+
+/* Mobile stays top-nav + hamburger; no reserved sidebar space. */
+
+
+
+@media (max-width:1100px){
+  
+  
+  
+  
+  #main,#footer{margin-left:0}
+  .assembly-title{width:min(100%,calc(100vw - 50px))}
+}
+@media print{
+ 
+ #main,#footer{margin-left:0 !important}
+}
+@media(prefers-reduced-motion:reduce){
+ #main, #footer{transition:none}
+}
+/* ================================================================
+   SIDEBAR COMFORT & CONTRAST FIX
+   Wider icon-only rail, roomier navigation, consistent theme text.
+   Keeps the same links, profile/login logic, 3-D carousel and effects.
+   ================================================================ */
+:root{
+  --sidebar-expanded-width:292px;
+  --sidebar-collapsed-width:100px;
+  --sidebar-width:var(--sidebar-expanded-width);
+  --sidebar-foreground:#ffffff;
+  --sidebar-secondary:#e1e9e5;
+  --sidebar-panel:#151e1b;
+  --sidebar-selected:rgba(101,239,218,.14);
+  --sidebar-hover:rgba(101,239,218,.09);
+}
+:root[data-theme="light"]{
+  --sidebar-foreground:#0a0a0a;
+  --sidebar-secondary:#161d19;
+  --sidebar-panel:#f5faf7;
+  --sidebar-selected:rgba(8,123,101,.13);
+  --sidebar-hover:rgba(8,123,101,.07);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Compact sidebar: icons have a wider click target and more breathing room. */
+
+
+
+
+
+
+
+
+
+/* Make mobile navigation labels high-contrast too. */
+
+
+@media (max-width:1100px){
+  
+}
+</style>
+<style id="flappy-index-sidebar-mini-tooltip">
+/* Compact proportions. Preserves the black/white text of both themes. */
+:root {
+  --sidebar-expanded-width: 248px;
+  --sidebar-collapsed-width: 72px;
+  --sidebar-width: var(--sidebar-expanded-width);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Narrow mini mode, while maintaining comfortable targets. */
+
+
+
+
+
+
+
+
+
+
+/* Hover labels are outside the scrolling sidebar, so they never get clipped. */
+
+
+
+@media (max-width: 1100px) {  }
+@media (prefers-reduced-motion: reduce) {  }
+</style>
+<style id="flappy-index-sidebar-ink">
+/* Sidebar icons: pure black in light theme, pure white in dark theme. */
+:root { --bscpe-icon-ink: #ffffff; }
+:root[data-theme="light"] { --bscpe-icon-ink: #080808; }
+
+
+</style>
+<style id="flappy-index-layout">
+#main.game-wrapper{
+ width:calc(100% - var(--sidebar-width));max-width:none;
+ margin:92px 0 0 var(--sidebar-width);padding:28px 18px 50px;
+ background:transparent;border:0;border-radius:0;box-shadow:none;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ transition:margin-left .32s cubic-bezier(.16,1,.3,1),width .32s cubic-bezier(.16,1,.3,1);
+}
+#main.game-wrapper > #game {width:min(100%,480px);height:min(65vh,580px);min-height:420px}
+#main.game-wrapper > h1 {font:500 clamp(2rem,4vw,3.3rem)/1.1 var(--display);letter-spacing:-.055em}
+#main.game-wrapper .instructions {max-width:480px;line-height:1.6}
+#footer.wrap{width:calc(100% - var(--sidebar-width));max-width:none;margin:0 0 0 var(--sidebar-width);transition:margin-left .32s cubic-bezier(.16,1,.3,1),width .32s cubic-bezier(.16,1,.3,1)}
+@media(min-width:1101px){
+ 
+ 
+ 
+}
+@media(max-width:1100px){
+ 
+ 
+ 
+ 
+ 
+ #main.game-wrapper{width:100%;margin:88px auto 0;padding-top:24px}
+ #footer.wrap{width:min(100%,1200px);margin:0 auto}
+}
+@media(max-width:560px){#main.game-wrapper{padding:18px 12px 40px}}
+@media(max-width:430px){
+ #main.game-wrapper{width:100%;padding:12px 8px 32px}
+ #main.game-wrapper > #game{
+   width:100%;
+   height:clamp(360px,58svh,500px);
+   min-height:360px;
+   max-height:500px;
+ }
+ #main.game-wrapper > h1{font-size:clamp(1.6rem,8vw,2.2rem)}
+ #pause-btn{min-width:44px;min-height:44px;padding-inline:10px}
+ .diff-btn,.action-btn{min-height:44px}
+ .diff-btn{flex:1;padding-inline:8px}
+ .diff-btn-group{gap:6px}
+ #message{width:calc(100% - 20px);padding:18px 14px}
+ .icon-btn{width:44px;height:44px}
+ .profile-actions .btn,.profile-actions button{width:100%}
+}
+@media print{#main.game-wrapper{width:100%;margin:0 auto;padding-top:15px}#footer.wrap{width:100%;margin:0 auto}}
+</style>
+<link rel="stylesheet" href="navigation.css?v=7">
+</head>
+<body id="top">
+<div id="shared-navigation"></div>
+<script src="navigation.js?v=3"></script>
+
+<!-- ======================================
+     WAVY BACKGROUND
+     ====================================== -->
+<div class="arcade-atmosphere" aria-hidden="true">
+  <svg viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMid slice">
+    <path
+      d="M-250 115 C60 -120 315 240 630 92 S1170 -30 1690 140"
+    />
+    <path class="wave-faint"
+      d="M-250 160 C80 -65 330 286 650 135 S1190 19 1690 185"
+    />
+    <path class="wave-dashed"
+      d="M-260 207 C140 -24 365 330 700 182 S1260 75 1680 225"
+    />
+    <path
+      d="M-220 670 C145 465 415 790 754 618 S1260 500 1690 680"
+    />
+    <path class="wave-faint"
+      d="M-230 716 C150 520 430 835 770 663 S1265 558 1690 723"
+    />
+    <path class="wave-dashed"
+      d="M-240 765 C155 580 445 882 790 711 S1270 615 1690 775"
+    />
+    <path class="wave-faint"
+      d="M-150 360 C100 290 110 130 375 240 S675 400 820 290 S1230 195 1590 380"
+    />
+    <circle class="wave-dot"
+      cx="240" cy="123" r="3"/>
+    <circle class="wave-dot"
+      cx="1180" cy="590" r="3"/>
+    <circle class="wave-dot"
+      cx="125" cy="680" r="2"/>
+    <circle class="wave-dot"
+      cx="1310" cy="204" r="2"/>
+  </svg>
+</div>
+<!-- ICONS -->
+<svg aria-hidden="true"
+  style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="person" viewBox="0 0 24 24">
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z"
+    />
+  </symbol>
+</svg>
+<a class="skip-link" href="#main">
+  Skip to content
+</a>
+<div class="scroll-progress"
+  id="scrollProgress"
+  aria-hidden="true"></div>
+<div class="cursor-dot"
+  id="cursorDot"
+  aria-hidden="true"></div>
+<!-- ======================================
+     CENTERED NAVIGATION
+     ====================================== -->
+
+
+
+<!-- FLAPPY BIRD EVOLUTION -->
+<main class="game-wrapper" id="main">
+  <p class="eyebrow"><b>02</b> — Games / Arcade evolution</p>
+  <h1>Floppy Bird - Evolution</h1>
+  <div class="dev-tag">Developed by Zhainiel Bianzon</div>
+  <div id="game" class="bg-0">
+    <div id="flash"></div>
+    <div id="cloud1" class="cloud"></div>
+    <div id="cloud2" class="cloud"></div>
+    <div id="cloud3" class="cloud"></div>
+    <div id="hud">
+      <div class="score-box">
+        Score: <span id="score">0</span>
+        | Best: <span id="high-score">0</span><br>
+        Time: <span id="time-hud">0s</span>
+        <span class="speed-tag" id="speed-hud">(1.0x)</span>
+        <div id="active-effects"></div>
+      </div>
+      <button id="pause-btn">PAUSE</button>
+    </div>
+    <div id="form-name" aria-live="polite" aria-atomic="true">STAGE 1: EGG HATCHLING 🐣</div>
+    <div id="bird" aria-hidden="true"></div>
+    <div id="ground"></div>
+    <div id="message">
+      <h2 id="msg-title">Floppy Bird</h2>
+      <p id="msg-desc">
+        Pass 5 pipes to evolve through 10 stages. Every 10 pipes shifts the scenery!
+      </p>
+      <div class="diff-container" id="diff-selector">
+        <div class="diff-title">SELECT DIFFICULTY</div>
+        <div class="diff-btn-group">
+          <button class="diff-btn active" data-difficulty="easy">EASY</button>
+          <button class="diff-btn" data-difficulty="medium">MEDIUM</button>
+          <button class="diff-btn" data-difficulty="hard">HARD</button>
+        </div>
+      </div>
+      <button class="action-btn" id="start-btn">START GAME</button>
+    </div>
+  </div>
+  <div class="instructions" id="how-to-play">
+    SPACE / CLICK / TAP = Fly | R = Restart | P = Pause
+  </div>
+</main>
+<!-- ======================================
+     CLEAN FOOTER
+     ====================================== -->
+<footer class="wrap" id="footer">
+  <div class="footer-inner">
+    <p>
+      Developed by Zhainiel Bianzon
+    </p>
+    <p>
+      &copy;
+      <span id="year"></span>
+      BSCPE Hub · Lipa City Colleges
+    </p>
+  </div>
+</footer>
+<!-- ======================================
+     PROFILE MODAL
+     ====================================== -->
+
+
+<!-- ======================================
+     NAVIGATION / THEME / PROFILE
+     ====================================== -->
+<script>(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+/* =====================================
+     FALLBACK IMAGES
+     ===================================== */
+  $$("img[data-fallback]").forEach(image => {
+    image.addEventListener("error",() => {
+      image.hidden = true;
+    });
+    if (image.complete && !image.naturalWidth) {
+      image.hidden = true;
+    }
+  });
+  /* =====================================
+     SCROLL PROGRESS
+     ===================================== */
+  $("year").textContent =
+    new Date().getFullYear();
+  let framePending = false;
+  function renderScroll() {
+    framePending = false;
+    const total = Math.max(
+      0,
+      document.documentElement.scrollHeight -
+      innerHeight
+    );
+    const progress =
+      total > 0
+        ? Math.min(1,Math.max(0,scrollY/total))
+        : 0;
+    $("scrollProgress").style.transform =
+      `scaleX(${progress})`;
+    $("header")?.classList.toggle(
+      "scrolled",
+      scrollY > 20 || document.getElementById("mobileMenu")?.hidden === false
+    );
+  }
+  function requestScroll() {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(renderScroll);
+  }
+  window.addEventListener(
+    "scroll",
+    requestScroll,
+    {passive:true}
+  );
+  window.addEventListener(
+    "resize",
+    requestScroll,
+    {passive:true}
+  );
+  window.addEventListener(
+    "pageshow",
+    requestScroll
+  );
+  requestScroll();
+  /* =====================================
+     CURSOR DOT
+     ===================================== */
+  const cursorDot = $("cursorDot");
+  const motionPreference = matchMedia(
+    "(prefers-reduced-motion:reduce)"
+  );
+  const finePointer = matchMedia(
+    "(hover:hover) and (pointer:fine)"
+  );
+  let cursorFrame = 0;
+  let cursorX = 0;
+  let cursorY = 0;
+  function hideCursorDot() {
+    if (cursorFrame) {
+      cancelAnimationFrame(cursorFrame);
+    }
+    cursorFrame = 0;
+    cursorDot.style.opacity = "0";
+  }
+  window.addEventListener(
+    "pointermove",
+    event => {
+      if (
+        motionPreference.matches ||
+        !finePointer.matches ||
+        event.pointerType === "touch"
+      ) {
+        hideCursorDot();
+        return;
+      }
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+      if (cursorFrame) return;
+      cursorFrame = requestAnimationFrame(() => {
+        cursorFrame = 0;
+        cursorDot.style.transform =
+          `translate3d(${cursorX}px,${cursorY}px,0)`;
+        cursorDot.style.opacity = "1";
+      });
+    },
+    {passive:true}
+  );
+  window.addEventListener("blur",hideCursorDot);
+  window.addEventListener("pagehide",hideCursorDot);
+  motionPreference.addEventListener(
+    "change",
+    hideCursorDot
+  );
+  finePointer.addEventListener(
+    "change",
+    hideCursorDot
+  );
+  
+})();
+</script>
+<!-- ======================================
+     ORIGINAL COLOR GAME LOGIC
+     ====================================== -->
+<script>
+"use strict";
+const EVOLUTIONS = [
+  ["STAGE 1: EGG HATCHLING 🐣","#f8d75e","#fff1a8"],
+  ["STAGE 2: BABY CHICK 🐥","#ffca28","#fff59d"],
+  ["STAGE 3: BLUEBIRD 🐦","#29b6f6","#b3e5fc"],
+  ["STAGE 4: PEREGRINE FALCON 🦅","#78909c","#eceff1"],
+  ["STAGE 5: GOLDEN EAGLE 🦅","#795548","#ffcc80"],
+  ["STAGE 6: MYTHIC GRIFFIN 🦁","#ffa726","#ffe082"],
+  ["STAGE 7: LAVA WYVERN 🦎","#e64a19","#ffb300"],
+  ["STAGE 8: INFERNAL DRAGON 🐲","#d50000","#ff6d00"],
+  ["STAGE 9: SOLAR PHOENIX 🔥","#ff7043","#fff176"],
+  ["STAGE 10: COSMIC DRAGON 🌌","#7c4dff","#80d8ff"]
+];
+const DIFFICULTIES = {
+  easy:   {gap:175,speed:2.4,gravity:.24,jump:-5,spacing:210},
+  medium: {gap:150,speed:2.8,gravity:.28,jump:-5.5,spacing:195},
+  hard:   {gap:125,speed:3.7,gravity:.37,jump:-6.5,spacing:175}
+};
+const game = document.getElementById("game");
+const bird = document.getElementById("bird");
+const message = document.getElementById("message");
+const scoreDisplay = document.getElementById("score");
+const highScoreDisplay = document.getElementById("high-score");
+const timeDisplay = document.getElementById("time-hud");
+const speedDisplay = document.getElementById("speed-hud");
+const formName = document.getElementById("form-name");
+const activeEffects = document.getElementById("active-effects");
+const msgTitle = document.getElementById("msg-title");
+const msgDesc = document.getElementById("msg-desc");
+const diffSelector = document.getElementById("diff-selector");
+const pauseBtn = document.getElementById("pause-btn");
+const startBtn = document.getElementById("start-btn");
+const flash = document.getElementById("flash");
+let difficulty = "easy";
+let birdY = 250;
+let velocity = 0;
+let score = 0;
+let highScore = 0;
+let running = false;
+let paused = false;
+let lastTime = 0;
+let startTime = 0;
+let pausedDuration = 0;
+let pauseStarted = 0;
+let survival = 0;
+let frame = 0;
+let stageIndex = -1;
+let pipes = [];
+let powerups = [];
+let shield = false;
+let slowTimer = 0;
+let miniTimer = 0;
+try {
+  highScore = Number(localStorage.getItem("floppy_high_score")) || 0;
+} catch {}
+highScoreDisplay.textContent = highScore;
+/* BIRD SVG */
+const BIRD_WINGS = [
+  "M22 31C14 17 34 13 41 25C37 34 29 38 22 31Z",
+  "M22 31C16 20 33 16 40 26C35 34 29 37 22 31Z",
+  "M21 31C11 18 31 12 41 24C35 33 28 37 21 31Z",
+  "M20 31C9 19 29 10 42 23C34 32 27 37 20 31Z",
+  "M20 31C9 18 29 10 43 23C35 33 27 38 20 31Z",
+  "M19 31C7 17 29 9 44 23C36 33 27 39 19 31Z",
+  "M19 31L8 14L18 20L18 10L29 21L40 15L44 24L36 33L28 38Z",
+  "M19 31L7 12L18 19L17 8L29 20L41 12L46 22L37 33L28 39Z",
+  "M19 31C9 22 10 9 20 5C19 16 26 17 30 7C36 16 41 19 45 23C37 33 28 38 19 31Z",
+  "M18 31L7 12L18 18L17 7L30 19L42 11L47 21L38 33L28 40Z"
+];
+const BIRD_BODIES = [
+  "M32 9C20 9 14 24 14 36C14 47 21 54 32 54C43 54 50 47 50 36C50 24 44 9 32 9Z",
+  "M12 33C12 21 24 15 37 17C49 19 54 30 49 40C44 50 29 51 19 44C14 41 12 37 12 33Z",
+  "M13 32C14 21 26 16 39 18C52 20 56 30 50 40C44 49 29 49 19 43C15 40 13 36 13 32Z",
+  "M12 32C17 21 30 16 44 19C55 22 57 31 49 40C41 49 25 47 16 40Z",
+  "M11 33C14 21 28 15 43 18C56 21 57 33 49 42C40 51 24 48 15 41Z",
+  "M11 33C14 20 29 15 44 18C57 21 58 34 49 43C40 52 23 48 14 41Z",
+  "M11 33C14 21 29 15 44 18C57 21 58 34 49 43C40 52 23 48 14 41Z",
+  "M10 33C13 20 29 14 45 18C59 22 59 34 49 44C39 53 22 48 13 41Z",
+  "M11 33C14 20 29 14 45 18C58 21 59 33 50 43C41 52 24 49 14 42Z",
+  "M10 33C13 20 29 14 45 18C59 21 60 33 50 43C40 53 23 49 13 42Z"
+];
+const BIRD_TAILS = [
+  "M17 37L5 29L10 40L3 47L18 43Z",
+  "M17 37L7 31L10 41L5 46L19 43Z",
+  "M17 37L5 29L10 40L2 47L18 43Z",
+  "M17 37L4 27L9 39L1 46L18 43Z",
+  "M17 37L3 27L9 40L1 47L17 43L5 44Z",
+  "M17 37L3 27L10 40L1 47L18 43L7 46Z",
+  "M17 37L4 29L9 40L2 47L18 43Z",
+  "M17 37L4 27L9 40L1 48L19 43Z",
+  "M17 37L3 25L9 40L1 48L18 43L6 45Z",
+  "M17 37L3 25L9 40L1 48L18 43L6 45Z"
+];
+const BIRD_DETAILS = [
+  `<path d="M15 40L22 37L27 41L33 36L39 40L49 37L47 45C42 51 35 53 27 50C20 49 16 45 15 40Z" fill="#fff1a8" stroke="#d3a82c" stroke-width="1"/>
+   <path d="M15 40L22 37L27 41L33 36L39 40L49 37" fill="none" stroke="#d3a82c" stroke-width="1.8" stroke-linejoin="round"/>
+   <path d="M27 13l3-6 3 6" fill="none" stroke="#fff1a8" stroke-width="2.4" stroke-linecap="round"/>`,
+  '<path class="bird-detail" d="M25 17l3-6 3 6m3 0 3-5 3 6" fill="none" stroke-width="2.4"/>',
+  '<path d="M24 39c5 4 12 4 17 0" fill="none" stroke="#e1f5fe" stroke-width="2.4" opacity=".9"/>',
+  '<path d="M39 19c6 0 9 3 10 7-4-2-8-2-12 0" fill="#263238" opacity=".55"/>',
+  '<path class="bird-detail" d="M18 21l-5-7 10 3 3-7 5 9" fill="none" stroke-width="2.6"/>',
+  '<path class="bird-detail" d="M17 25l-7-7 11 2 3-9 6 10m-15 6-7 4 9 2" fill="none" stroke-width="3"/>',
+  '<path class="bird-detail" d="M18 22l-8-10 13 4 3-8 7 10m-14 3-6-5 9 1" fill="none" stroke-width="3"/>',
+  '<path class="bird-detail" d="M17 22l-9-11 14 4 3-9 7 11m-16 4-7-7 10 2m18 18 7 5 5-2" fill="none" stroke-width="3"/>',
+  `<path class="bird-detail" d="M18 20l-8-9 13 3 4-9 6 12" fill="none" stroke-width="3"/>
+   <path d="M20 18Q15 7 20 3Q23 11 27 16M28 17Q31 6 37 4Q36 13 34 19" fill="#fff176" opacity=".9"/>`,
+  `<path class="bird-detail" d="M18 20l-9-10 14 3 4-9 7 12m-16 5-7-6 10 1" fill="none" stroke-width="3"/>
+   <path d="M25 18l3-8 3 8m5 1 4-6 3 7" fill="none" stroke="#80d8ff" stroke-width="2.4"/>`
+];
+function birdSVG(color, stage) {
+  const accent = EVOLUTIONS[stage][2];
+  const tail = stage === 0 ? "" : `<path d="${BIRD_TAILS[stage]}" fill="${color}"/>`;
+  const wing = stage === 0
+    ? ""
+    : `<path class="bird-wing" d="${BIRD_WINGS[stage]}" fill="url(#wingColor)" stroke="#0005" stroke-width="1"/>`;
+  const aura = stage === 8
+    ? `<circle cx="32" cy="32" r="27" fill="none" stroke="${accent}" stroke-width="2" opacity=".8"/>
+       <path d="M32 1v7M32 56v7M1 32h7M56 32h7M10 10l5 5m34 34 5 5m0-44-5 5M15 49l-5 5" stroke="${accent}" stroke-width="2" opacity=".8"/>`
+    : stage === 9
+      ? `<ellipse cx="32" cy="32" rx="29" ry="12" fill="none" stroke="${accent}" stroke-width="1.5" opacity=".85" transform="rotate(-24 32 32)"/>
+         <circle cx="14" cy="13" r="2" fill="${accent}"/><circle cx="54" cy="45" r="1.6" fill="#fff"/>`
+      : stage >= 6
+        ? `<path d="M13 47l-9 5 5-10" fill="${accent}" opacity=".72"/>
+           <circle cx="50" cy="15" r="2" fill="${accent}" opacity=".9"/>`
+        : "";
+  return `
+    <svg class="bird-art" data-stage="${stage+1}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="--bird-accent:${accent}">
+      <defs>
+        <linearGradient id="bodyColor" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="${color}"/>
+          <stop offset="100%" stop-color="#263238"/>
+        </linearGradient>
+        <linearGradient id="wingColor" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="${accent}"/>
+          <stop offset="100%" stop-color="${color}"/>
+        </linearGradient>
+      </defs>
+      ${aura}
+      <g class="bird-core">
+        ${tail}
+        ${wing}
+        <path d="${BIRD_BODIES[stage]}" fill="url(#bodyColor)"/>
+        ${BIRD_DETAILS[stage]}
+        <circle cx="44" cy="23" r="5" fill="#fff"/>
+        <circle cx="46" cy="23" r="2" fill="#111"/>
+        <path d="M51 27L63 29L51 34Z" fill="${stage >= 6 ? accent : "#ffb300"}"/>
+        <path d="M12 37L1 26L9 42L1 47L15 43Z" fill="${color}"/>
+      </g>
+    </svg>
+  `;
+}
+function updateEvolution() {
+  const next = Math.min(Math.floor(score/5),EVOLUTIONS.length-1);
+  if (next === stageIndex) return;
+  const shouldAnimate = stageIndex >= 0;
+  stageIndex = next;
+  formName.textContent = EVOLUTIONS[next][0];
+  bird.innerHTML = birdSVG(EVOLUTIONS[next][1],next);
+  if (shouldAnimate) {
+    bird.classList.remove("evolving");
+    formName.classList.remove("evolving");
+    void bird.offsetWidth;
+    bird.classList.add("evolving");
+    formName.classList.add("evolving");
+  }
+  if (score>0) sound("evolve");
+}
+function updateScenery() {
+  game.classList.remove("bg-0","bg-1","bg-2","bg-3","bg-4");
+  game.classList.add("bg-"+(Math.floor(score/10)%5));
+}
+function updateEffects() {
+  activeEffects.replaceChildren();
+  if (shield) addEffect("🛡️ Shield");
+  if (slowTimer>0) addEffect("⏱ Slow");
+  if (miniTimer>0) addEffect("⭐ Mini");
+}
+function addEffect(text) {
+  const badge = document.createElement("span");
+  badge.className = "effect-badge";
+  badge.textContent = text;
+  activeEffects.append(badge);
+}
+updateEvolution();
+/* GAME SOUNDS */
+let audio;
+function initAudio() {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!audio && Audio) audio = new Audio();
+    if (audio?.state==="suspended") audio.resume();
+  } catch {}
+}
+function sound(type) {
+  initAudio();
+  if (!audio || audio.state!=="running") return;
+  const now = audio.currentTime;
+  let first = 400, last = 800, duration = .12;
+  if (type==="score") {
+    first=520;last=950;duration=.18;
+  } else if (type==="power") {
+    first=300;last=1200;duration=.22;
+  } else if (type==="evolve") {
+    first=250;last=1000;duration=.35;
+  } else if (type==="hit") {
+    first=280;last=40;duration=.35;
+  }
+  try {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type==="hit"?"sawtooth":"sine";
+    oscillator.frequency.setValueAtTime(first,now);
+    oscillator.frequency.exponentialRampToValueAtTime(last,now+duration);
+    gain.gain.setValueAtTime(.22,now);
+    gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now+duration);
+  } catch {}
+}
+/* DIFFICULTY */
+document.querySelectorAll("[data-difficulty]").forEach(button => {
+  button.addEventListener("click",event => {
+    event.stopPropagation();
+    difficulty = button.dataset.difficulty;
+    document.querySelectorAll("[data-difficulty]").forEach(item => {
+      item.classList.toggle("active",item===button);
+    });
+  });
+});
+/* START AND RESET */
+function startGame() {
+  initAudio();
+  cancelAnimationFrame(frame);
+  pipes.forEach(p => {
+    p.top.remove();
+    p.bottom.remove();
+  });
+  powerups.forEach(p => p.element.remove());
+  pipes = [];
+  powerups = [];
+  score = 0;
+  velocity = 0;
+  shield = false;
+  slowTimer = 0;
+  miniTimer = 0;
+  survival = 0;
+  birdY = game.clientHeight/2;
+  startTime = performance.now();
+  pausedDuration = 0;
+  lastTime = 0;
+  stageIndex = -1;
+  bird.style.width = "44px";
+  bird.style.height = "44px";
+  bird.style.transform = `translate3d(60px,${birdY}px,0)`;
+  bird.classList.remove("shielded","evolving");
+  formName.classList.remove("evolving");
+  scoreDisplay.textContent = "0";
+  timeDisplay.textContent = "0s";
+  speedDisplay.textContent = "(1.0x)";
+  updateEvolution();
+  updateScenery();
+  updateEffects();
+  message.classList.remove("game-over-panel");
+  message.style.display = "none";
+  pauseBtn.style.display = "block";
+  pauseBtn.textContent = "PAUSE";
+  game.classList.remove("paused");
+  running = true;
+  paused = false;
+  createPipe();
+  frame = requestAnimationFrame(gameLoop);
+}
+/* PAUSE / RESUME */
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  if (paused) {
+    cancelAnimationFrame(frame);
+    pauseStarted = performance.now();
+    game.classList.add("paused");
+    pauseBtn.textContent = "RESUME";
+    msgTitle.textContent = "PAUSED";
+    msgDesc.textContent = "Game is currently paused.";
+    diffSelector.style.display = "none";
+    startBtn.textContent = "RESUME GAME";
+    message.classList.remove("game-over-panel");
+    message.style.display = "block";
+  } else {
+    pausedDuration += performance.now()-pauseStarted;
+    game.classList.remove("paused");
+    pauseBtn.textContent = "PAUSE";
+    message.style.display = "none";
+    lastTime = 0;
+    frame = requestAnimationFrame(gameLoop);
+  }
+}
+/* PIPE CREATION */
+function createPipe() {
+  const config = DIFFICULTIES[difficulty];
+  const height = game.clientHeight-35;
+  const gap = config.gap;
+  const minHeight = 40;
+  const maxHeight = Math.max(minHeight+1,height-gap-minHeight);
+  const topHeight = Math.floor(
+    Math.random()*(maxHeight-minHeight)
+  )+minHeight;
+  const bottomHeight = height-topHeight-gap;
+  const top = document.createElement("div");
+  top.className = "pipe topPipe";
+  top.style.height = topHeight+"px";
+  const bottom = document.createElement("div");
+  bottom.className = "pipe bottomPipe";
+  bottom.style.height = bottomHeight+"px";
+  bottom.style.top = (topHeight+gap)+"px";
+  const x = game.clientWidth+10;
+  top.style.transform = `translate3d(${x}px,0,0)`;
+  bottom.style.transform = `translate3d(${x}px,0,0)`;
+  game.append(top,bottom);
+  pipes.push({
+    x,top,bottom,topHeight,bottomHeight,passed:false
+  });
+  if (Math.random()<.45) {
+    const types = ["shield","star","slowmo"];
+    const type = types[Math.floor(Math.random()*types.length)];
+    const element = document.createElement("div");
+    element.className = "powerup "+type;
+    element.textContent = type==="shield"
+      ? "🛡️" : type==="star" ? "⭐" : "⏱️";
+    const px = game.clientWidth+24;
+    const py = topHeight+gap/2-16;
+    element.style.transform = `translate3d(${px}px,${py}px,0)`;
+    game.append(element);
+    powerups.push({element,type,x:px,y:py});
+  }
+}
+/* COLLISION HELPER */
+function overlap(a,b) {
+  return !(
+    a.x+a.width<b.x ||
+    a.x>b.x+b.width ||
+    a.y+a.height<b.y ||
+    a.y>b.y+b.height
+  );
+}
+/* MAIN GAME LOOP */
+function gameLoop(timestamp) {
+  if (!running || paused) return;
+  if (!lastTime) lastTime=timestamp;
+  let dt = (timestamp-lastTime)/16.67;
+  if (dt<0 || dt>2) dt=1;
+  lastTime=timestamp;
+  const config = DIFFICULTIES[difficulty];
+  survival = Math.max(0,(timestamp-startTime-pausedDuration)/1000);
+  timeDisplay.textContent = Math.floor(survival)+"s";
+  const speedBoost = survival*.045+score*.05;
+  if (slowTimer>0) {
+    slowTimer -= dt;
+    if (slowTimer<=0) {
+      slowTimer=0;
+      updateEffects();
+    }
+  }
+  if (miniTimer>0) {
+    miniTimer -= dt;
+    bird.style.width = "26px";
+    bird.style.height = "26px";
+    if (miniTimer<=0) {
+      miniTimer=0;
+      bird.style.width = "44px";
+      bird.style.height = "44px";
+      updateEffects();
+    }
+  }
+  const currentSpeed = (config.speed+speedBoost)*
+    (slowTimer>0?.65:1);
+  speedDisplay.textContent =
+    `(${(currentSpeed/config.speed).toFixed(1)}x)`;
+  const lastPipe = pipes[pipes.length-1];
+  if (!lastPipe || game.clientWidth-lastPipe.x>=config.spacing) {
+    createPipe();
+  }
+  /* BIRD PHYSICS */
+  velocity += config.gravity*dt;
+  birdY += velocity*dt;
+  const rotation = Math.min(Math.max(velocity*4.5,-15),50);
+  bird.style.transform =
+    `translate3d(60px,${birdY}px,0) rotate(${rotation}deg)`;
+  const birdSize = miniTimer>0?26:44;
+  const hitbox = {
+    x:60,y:birdY,width:birdSize,height:birdSize
+  };
+  /* POWER-UP MOVEMENT */
+  for (let i=powerups.length-1;i>=0;i--) {
+    const p=powerups[i];
+    p.x-=currentSpeed*dt;
+    p.element.style.transform =
+      `translate3d(${p.x}px,${p.y}px,0)`;
+    if (overlap(hitbox,{
+      x:p.x,y:p.y,width:32,height:32
+    })) {
+      sound("power");
+      if (p.type==="shield") {
+        shield=true;
+        bird.classList.add("shielded");
+      } else if (p.type==="star") {
+        miniTimer=360;
+      } else {
+        slowTimer=300;
+      }
+      updateEffects();
+      p.element.remove();
+      powerups.splice(i,1);
+      continue;
+    }
+    if (p.x<-40) {
+      p.element.remove();
+      powerups.splice(i,1);
+    }
+  }
+  /* PIPE MOVEMENT */
+  for (let i=pipes.length-1;i>=0;i--) {
+    const p=pipes[i];
+    p.x-=currentSpeed*dt;
+    p.top.style.transform = `translate3d(${p.x}px,0,0)`;
+    p.bottom.style.transform = `translate3d(${p.x}px,0,0)`;
+    if (!p.passed && p.x+60<60) {
+      p.passed=true;
+      score++;
+      scoreDisplay.textContent=score;
+      if (score>highScore) {
+        highScore=score;
+        highScoreDisplay.textContent=score;
+        try {
+          localStorage.setItem("floppy_high_score",String(score));
+        } catch {}
+      }
+      sound("score");
+      updateEvolution();
+      updateScenery();
+    }
+    const topBox = {
+      x:p.x,y:0,width:60,height:p.topHeight
+    };
+    const bottomBox = {
+      x:p.x,y:p.topHeight+config.gap,
+      width:60,height:p.bottomHeight
+    };
+    if (overlap(hitbox,topBox) || overlap(hitbox,bottomBox)) {
+      if (shield) {
+        shield=false;
+        bird.classList.remove("shielded");
+        updateEffects();
+        p.top.remove();
+        p.bottom.remove();
+        pipes.splice(i,1);
+        sound("hit");
+        continue;
+      }
+      gameOver();
+      return;
+    }
+    if (p.x<-70) {
+      p.top.remove();
+      p.bottom.remove();
+      pipes.splice(i,1);
+    }
+  }
+  /* FLOOR AND CEILING */
+  if (birdY<=0 || birdY+birdSize>=game.clientHeight-35) {
+    if (shield) {
+      shield=false;
+      bird.classList.remove("shielded");
+      updateEffects();
+      birdY=game.clientHeight/2;
+      velocity=-3;
+      sound("hit");
+    } else {
+      gameOver();
+      return;
+    }
+  }
+  frame=requestAnimationFrame(gameLoop);
+}
+/* CONTROLS */
+function fly() {
+  if (!running || paused) return;
+  velocity=DIFFICULTIES[difficulty].jump;
+  sound("jump");
+}
+startBtn.addEventListener("click",event => {
+  event.stopPropagation();
+  if (running && paused) {
+    togglePause();
+  } else {
+    startGame();
+  }
+});
+pauseBtn.addEventListener("click",event => {
+  event.stopPropagation();
+  togglePause();
+});
+game.addEventListener("pointerdown",event => {
+  if (event.target.closest("button,#message")) return;
+  event.preventDefault();
+  if (!running) {
+    startGame();
+  } else {
+    fly();
+  }
+});
+document.addEventListener("keydown",event => {
+  if (event.target.closest?.(
+    "input,textarea,select,button,a,.modal,.top-header,.mobile-menu,[contenteditable]"
+  )) return;
+  if (event.code==="Space") {
+    event.preventDefault();
+    if (!running) startGame();
+    else fly();
+  }
+  if (event.code==="KeyR") {
+    event.preventDefault();
+    startGame();
+  }
+  if (event.code==="KeyP") {
+    event.preventDefault();
+    togglePause();
+  }
+});
+/* GAME OVER */
+function gameOver() {
+  if (!running) return;
+  running=false;
+  paused=false;
+  cancelAnimationFrame(frame);
+  pauseBtn.style.display="none";
+  sound("hit");
+  flash.animate([
+    {opacity:.85,background:"#ff3333"},
+    {opacity:.5,background:"#fff"},
+    {opacity:0}
+  ],{duration:250});
+  game.animate([
+    {transform:"translate(0,0)"},
+    {transform:"translate(-6px,4px)"},
+    {transform:"translate(6px,-4px)"},
+    {transform:"translate(0,0)"}
+  ],{duration:300});
+  msgTitle.textContent="GAME OVER";
+  msgDesc.innerHTML=`
+    <div>Final Score</div>
+    <div style="font-size:2.2rem;color:var(--accent);font-weight:800">
+      ${score}
+    </div>
+    <div>Time Survived: <b>${Math.floor(survival)}s</b></div>
+    <div>Best Score: <b>${highScore}</b></div>
+  `;
+  diffSelector.style.display="block";
+  startBtn.textContent="RESTART GAME";
+  message.classList.remove("game-over-panel");
+  void message.offsetWidth;
+  message.classList.add("game-over-panel");
+  message.style.display="block";
+}
+</script>
+
+
+<script src="ai-assistant.js?v=20" defer></script>
+</body>
+</html>
