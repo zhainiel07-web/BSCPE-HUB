@@ -4,7 +4,7 @@
 <script src="bscpe-local.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Explore the BSCPE Hub canteen menu, build a demo basket, calculate payments, and print a sample receipt.">
+<meta name="description" content="Explore the BSCPE Hub canteen menu, build an order basket, calculate cash change, and print an order slip.">
 <title>Canteen — BSCPE HUB</title>
 <style>
 html.auth-checking body{visibility:hidden}
@@ -736,8 +736,8 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
   font:500 28px/1.2 var(--display);
   letter-spacing:-.03em;
 }
-/* PAYMENT DEMO */
-.payment-demo-note{
+/* PAYMENT INFORMATION */
+.payment-note{
   color:var(--muted);
   font-size:12px;
   line-height:1.7;
@@ -781,10 +781,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
   color:var(--muted);
   font-size:12px;
 }
-.card-prompt-banner i{
-  font-size:20px;
-  color:var(--accent);
-}
+.card-prompt-banner i{font-size:20px;color:var(--accent)}
 .label-with-logos{
   display:flex;
   align-items:center;
@@ -805,18 +802,9 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
   color:var(--accent);
   font:500 10px/1.5 var(--display);
 }
-.input-with-icon{
-  position:relative;
-  display:flex;
-  align-items:center;
-}
+.input-with-icon{position:relative;display:flex;align-items:center}
 .input-with-icon input{padding-right:42px}
-.input-with-icon .camera-icon{
-  position:absolute;
-  right:14px;
-  color:var(--muted);
-  pointer-events:none;
-}
+.input-with-icon .camera-icon{position:absolute;right:14px;color:var(--muted);pointer-events:none}
 #cashFields,#digitalFields,#cardFields,#cryptoFields{
   animation:panel-in .3s var(--ease) both;
 }
@@ -1014,7 +1002,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
     transform:none;
   }
 }
-/* PRINTABLE DEMO RECEIPT */
+/* PRINTABLE ORDER SLIP */
 #receipt{
   display:none;
   box-sizing:border-box;
@@ -1307,8 +1295,8 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
 .canteen-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 25px}
 .canteen-menu-cta{display:inline-flex;align-items:center;gap:16px;min-height:42px;padding:10px 19px;border-radius:999px;background:var(--accent);color:var(--bg);font:700 12px/1.4 "Inter",sans-serif;transition:transform .2s,filter .2s}
 .canteen-menu-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.canteen-demo-tag{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
-.canteen-demo-tag span{color:var(--accent)}
+.canteen-status-tag{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.canteen-status-tag span{color:var(--accent)}
 .canteen-page .restaurant-meta{gap:10px 18px;padding:12px 0;border-top:1px solid var(--line);font-size:11px}
 .canteen-page>h2{font-weight:600;letter-spacing:-.035em;margin:30px 0 22px;scroll-margin-top:96px}
 .canteen-page .menu-item{background:color-mix(in srgb,var(--bg) 85%,var(--surface));border-radius:13px}
@@ -1395,10 +1383,10 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
     <div class="header-info">
       <p class="eyebrow canteen-kicker"><b>BSCPE HUB</b> / CAMPUS CANTEEN</p>
       <h1 id="canteenTitle">Fresh bites<span class="accent">.</span><br>Better breaks<span class="accent">.</span></h1>
-      <p class="canteen-lead">Pick your Filipino favorites, build a sample basket, and enjoy a little break from coding.</p>
+      <p class="canteen-lead">Pick your Filipino favorites, build your order, and enjoy a little break from coding.</p>
       <div class="canteen-hero-actions">
         <a class="canteen-menu-cta" href="#canteenMenu">Explore the menu <span aria-hidden="true">↗</span></a>
-        <span class="canteen-demo-tag"><span aria-hidden="true">●</span> Interactive demo</span>
+        <span class="canteen-status-tag"><span aria-hidden="true">●</span> Order builder</span>
       </div>
       <div class="restaurant-meta">
         <span>
@@ -1411,7 +1399,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
         </span>
         <span>
           <i class="fa-solid fa-receipt" aria-hidden="true"></i>
-          Printable demo receipts
+          Printable order slips
         </span>
       </div>
     </div>
@@ -1692,15 +1680,16 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
     <h3>Total Amount:</h3>
     <span>₱<span id="total">0.00</span></span>
   </div>
-  <!-- PAYMENT DEMO -->
+  <!-- PAYMENT -->
   <div class="order-section reveal-target" style="margin-top:25px;">
     <h2>
       <i class="fa-solid fa-wallet"></i>
-      Payment Demo
+      Payment
     </h2>
-    <p class="payment-demo-note">
-      Use sample details for this checkout demo. No payment is
-      charged or verified. QR images and account details are examples.
+    <p class="payment-note">
+      Cash change is calculated here. Card, digital, and crypto payments are
+      not charged or verified by this page. Never enter real card details;
+      show QR transfer details to canteen staff for confirmation.
     </p>
     <div class="form-group">
       <label for="customerName">Your Name (Payer):</label>
@@ -1786,13 +1775,11 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
     <div id="cardFields" style="display:none;">
       <div class="card-prompt-banner">
         <i class="fa-solid fa-mobile-screen-button"></i>
-        <span>Demo card entry — use sample details.</span>
+        <span>Card processing is not connected. Do not enter real card details.</span>
       </div>
       <div class="form-group">
         <div class="label-with-logos">
-          <label for="cardNumber" style="margin-bottom:0;">
-            Card number
-          </label>
+          <label for="cardNumber" style="margin-bottom:0;">Card number</label>
           <div class="card-logos">
             <span class="card-badge">VISA</span>
             <span class="card-badge">MC</span>
@@ -1804,65 +1791,33 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
             type="text"
             id="cardNumber"
             autocomplete="off"
-            placeholder="Enter a sample card number"
+            placeholder="Test card number only"
             maxlength="19"
             inputmode="numeric"
           >
-          <i
-            class="fa-regular fa-credit-card camera-icon"
-            aria-hidden="true"
-          ></i>
+          <i class="fa-regular fa-credit-card camera-icon" aria-hidden="true"></i>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
           <label for="cardExpiry">Expiration date</label>
-          <input
-            type="text"
-            id="cardExpiry"
-            autocomplete="off"
-            placeholder="MM/YY"
-            maxlength="5"
-            inputmode="numeric"
-          >
+          <input type="text" id="cardExpiry" autocomplete="off" placeholder="MM/YY" maxlength="5" inputmode="numeric">
         </div>
         <div class="form-group">
-          <label for="cardCvc">
-            Security code
-            <i
-              class="fa-regular fa-circle-question"
-              style="color:var(--muted);cursor:pointer;"
-              title="3-digit CVC code on the back of your card"
-            ></i>
-          </label>
-          <input
-            type="password"
-            autocomplete="off"
-            id="cardCvc"
-            placeholder="CVV/CVC"
-            maxlength="4"
-            inputmode="numeric"
-          >
+          <label for="cardCvc">Security code</label>
+          <input type="password" id="cardCvc" autocomplete="off" placeholder="Test code only" maxlength="4" inputmode="numeric">
         </div>
       </div>
       <div class="form-group">
         <label for="cardHolder">Cardholder name</label>
-        <input
-          type="text"
-          id="cardHolder"
-          placeholder="Full name"
-          autocomplete="off"
-        >
+        <input type="text" id="cardHolder" placeholder="Test name only" autocomplete="off">
       </div>
     </div>
     <div id="cryptoFields" style="display:none;">
       <div class="form-row">
         <div class="form-group">
           <label for="cryptoType">Select Cryptocurrency:</label>
-          <select
-            id="cryptoType"
-            onchange="updateCryptoCalculation()"
-          >
+          <select id="cryptoType" onchange="updateCryptoCalculation()">
             <option value="USDT">USDT (Tether - TRC20/ERC20)</option>
             <option value="BTC">BTC (Bitcoin)</option>
             <option value="ETH">ETH (Ethereum)</option>
@@ -1870,23 +1825,15 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
           </select>
         </div>
         <div class="form-group">
-          <label for="cryptoTxHash">
-            Transaction Hash / Wallet Reference:
-          </label>
-          <input
-            type="text"
-            id="cryptoTxHash"
-            placeholder="e.g. 0x8a7f92b..."
-          >
+          <label for="cryptoTxHash">Transaction Hash / Wallet Reference:</label>
+          <input type="text" id="cryptoTxHash" placeholder="Enter transaction reference">
         </div>
       </div>
       <div class="payment-info-badge">
         <i class="fa-brands fa-bitcoin"></i>
-        Demo Crypto Equivalent:
+        Indicative Crypto Estimate:
         <strong id="cryptoAmountEst">0.00 USDT</strong>
-        <span class="muted">
-          Illustrative fixed rates for this demo.
-        </span>
+        <span class="muted">Estimate only; rates are not live and payment is not verified.</span>
       </div>
     </div>
     <button
@@ -1895,7 +1842,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
       onclick="calculateChange()"
     >
       <i class="fa-solid fa-calculator"></i>
-      Calculate Demo Payment
+      Calculate Payment
     </button>
     <h3 class="change-display">
       Change: ₱<span id="change">0.00</span>
@@ -1936,7 +1883,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
 
 
 <div id="toastContainer" role="status" aria-live="polite"></div>
-<!-- PRINTABLE DEMO RECEIPT -->
+<!-- PRINTABLE ORDER SLIP -->
 <div id="receipt">
   <div class="center">
     <img
@@ -1947,7 +1894,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
     >
     <h2>BSCPE DIGITAL LAB &amp; CANTEEN</h2>
     <p style="font-weight:bold;font-size:11px;">
-      FILIPINO CUISINE DEMO RECEIPT
+      FILIPINO CUISINE ORDER SLIP
     </p>
     <p id="receiptDate"></p>
   </div>
@@ -1982,7 +1929,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
       <strong id="receiptTotal"></strong>
     </div>
     <div class="receipt-row">
-      <span>PAID</span>
+      <span>AMOUNT ENTERED</span>
       <span id="receiptPayment"></span>
     </div>
     <div class="receipt-row">
@@ -1993,7 +1940,7 @@ h1,h2,h3,h4{font-family:var(--display);line-height:1.1}
     <div class="center" style="margin-top:8px;">
       <p style="font-weight:bold;">Salamat po sa pag-order!</p>
       <p>Please come again.</p>
-      <p>Demo only — no payment confirmation.</p>
+      <p>Order slip only — payment is not verified by this page. Confirm with canteen staff.</p>
     </div>
   </div>
 </div>
@@ -2117,17 +2064,17 @@ const DIGITAL_CONFIGS = {
   },
   gcash: {
     icon: "fa-mobile-screen",
-    label: "GCash",
+    label: "GCash transfer",
     collectPayerPhone: true
   },
   paymaya: {
     icon: "fa-wallet",
-    label: "Maya / PayMaya",
+    label: "Maya / PayMaya transfer",
     collectPayerPhone: true
   },
   maribank: {
     icon: "fa-building-columns",
-    label: "MariBank",
+    label: "MariBank transfer",
     collectPayerPhone: true
   }
 };
@@ -2211,8 +2158,7 @@ function togglePaymentFields() {
 function updateCryptoCalculation() {
   let type = document.getElementById("cryptoType").value;
   let php = total / 100;
-  // Fixed demonstration rates, not live market prices.
-  let rates = {
+  const rates = {
     USDT: [58.5, 2, "USDT"],
     BTC: [3800000, 6, "BTC"],
     ETH: [150000, 5, "ETH"],
@@ -2437,9 +2383,7 @@ function calculateChange() {
     showMessage(
       "Cash calculation complete. Change: ₱" + money(change)
     );
-  } else if (
-    ["qrph", "gcash", "paymaya", "maribank"].includes(method)
-  ) {
+  } else if (DIGITAL_CONFIGS[method]) {
     let amountInput =
       document.getElementById("amountSent");
     if (
@@ -2454,8 +2398,7 @@ function calculateChange() {
       return null;
     }
     if (method !== "qrph") {
-      let payerPhoneInput =
-        document.getElementById("payerPhone");
+      let payerPhoneInput = document.getElementById("payerPhone");
       payerPhoneInfo = payerPhoneInput.value.trim();
       if (!payerPhoneInfo) {
         showMessage("Please enter your phone number.");
@@ -2464,71 +2407,45 @@ function calculateChange() {
       }
     }
     methodNameLabel =
-      method === "qrph"
-        ? "QR Ph"
-        : method === "gcash"
-          ? "GCash"
-          : method === "paymaya"
-            ? "Maya"
-            : "MariBank";
+      method === "qrph" ? "QR Ph" :
+      method === "gcash" ? "GCash" :
+      method === "paymaya" ? "Maya" : "MariBank";
     if (method === "qrph") {
-      let refInput =
-        document.getElementById("refNumber").value.trim();
+      let refInput = document.getElementById("refNumber").value.trim();
       if (!refInput) {
         showMessage("Please enter the QR Ph reference number.");
         document.getElementById("refNumber").focus();
         return null;
       }
       refInfo = refInput;
-      showMessage("QR Ph demo reference recorded: " + refInfo);
-    } else {
-      showMessage(
-        methodNameLabel +
-        " amount recorded. Verify the transfer with the canteen."
-      );
     }
+    showMessage(methodNameLabel + " details entered. Show the transfer to canteen staff for verification.");
     payment = total;
   } else if (method === "card") {
     methodNameLabel = "Credit / Debit Card";
-    let cardNum =
-      document.getElementById("cardNumber").value.trim();
-    let cardExpiry =
-      document.getElementById("cardExpiry").value.trim();
-    let cardCvc =
-      document.getElementById("cardCvc").value.trim();
-    let cardHolder =
-      document.getElementById("cardHolder").value.trim();
+    let cardNum = document.getElementById("cardNumber").value.trim();
+    let cardExpiry = document.getElementById("cardExpiry").value.trim();
+    let cardCvc = document.getElementById("cardCvc").value.trim();
+    let cardHolder = document.getElementById("cardHolder").value.trim();
     if (!cardNum || !cardExpiry || !cardCvc || !cardHolder) {
-      showMessage("Please complete all card details.");
+      showMessage("Enter test details only; card processing is not connected.");
       return null;
     }
     payment = total;
-    refInfo =
-      (
-        cardNum.length >= 4
-          ? "**** " + cardNum.slice(-4)
-          : cardNum
-      ) +
-      " (" + cardHolder + ")";
-    showMessage(
-      "Demo card details complete for " + cardHolder + "!"
-    );
+    refInfo = "**** " + cardNum.replace(/\D/g, "").slice(-4) + " (" + cardHolder + ")";
+    showMessage("No card charge was made. Do not enter real card details.");
   } else if (method === "crypto") {
-    let cryptoType =
-      document.getElementById("cryptoType").value;
+    let cryptoType = document.getElementById("cryptoType").value;
     methodNameLabel = "Crypto (" + cryptoType + ")";
-    let hashInput =
-      document.getElementById("cryptoTxHash").value.trim();
+    let hashInput = document.getElementById("cryptoTxHash").value.trim();
     if (!hashInput) {
-      showMessage("Please enter the transaction hash.");
+      showMessage("Enter a transaction reference.");
       document.getElementById("cryptoTxHash").focus();
       return null;
     }
     payment = total;
     refInfo = hashInput;
-    showMessage(
-      "Demo crypto reference recorded for " + cryptoType + "!"
-    );
+    showMessage("Crypto reference entered; this page does not verify blockchain payments.");
   }
   return {
     paymentMethod: methodNameLabel,
