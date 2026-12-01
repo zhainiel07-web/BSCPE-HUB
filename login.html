@@ -363,26 +363,6 @@
       color: var(--accent);
     }
 
-    .guest-wall-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 40px;
-      margin: 4px auto 0;
-      padding: 0 14px;
-      border: 1px solid #65efda55;
-      border-radius: 999px;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .guest-wall-link:hover {
-      background: #65efda12;
-    }
-
     .primary,
     .ghost {
       display: inline-flex;
@@ -1462,10 +1442,6 @@
         or your email. New email accounts must confirm
         their address before signing in.
       </p>
-      <a class="guest-wall-link" href="idea-wall.html">
-        View the public Idea Wall <span aria-hidden="true">↗</span>
-      </a>
-
     </div>
   </main>
 
@@ -2686,8 +2662,7 @@
             "HTTPS",
             "STORAGE",
             "NETWORK",
-            "INPUT",
-            "LOCAL_OAUTH"
+            "INPUT"
           ].includes(cause?.code)
         ) {
           return cause.message;
