@@ -12,21 +12,6 @@ const SECOND_AI_VERSION = "groq-second-assistant-v1";
 // Store GROQ_API_KEY in auth-settings.env; never put a secret directly in server.mjs.
 // openai/gpt-oss-120b is a model hosted by Groq, NOT a ChatGPT subscription API.
 const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
-function defaultSiteUrl() {
-  const configured = String(process.env.SITE_URL || "").trim();
-  const renderExternal = String(process.env.RENDER_EXTERNAL_URL || "").trim();
-  if (renderExternal) {
-    try {
-      const hostname = configured ? new URL(configured).hostname.toLowerCase() : "";
-      if (!configured || ["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname)) {
-        return renderExternal;
-      }
-    } catch {
-      return renderExternal;
-    }
-  }
-  return configured || "http://localhost:3000";
-}
 const NAVIGATION_ASSETS = new Set(["navigation.html", "navigation.js", "navigation.css"]);
 const PAGES = new Set(["index.html", "about.html", "color.html", "flappybird.html", "quiz.html", "midterm.html", "food.html", "codeplay.html", "spotify.html", "music.html", "ai-assistant.html"]);
 function cleanUltronAnswer(answer, question = "") {
@@ -123,28 +108,19 @@ function createIdeaWall({root = ROOT, maxNotes = 180, maxMarks = 600} = {}) {
     if (req.method !== 'GET' && (req.headers.origin !== origin || req.headers['x-requested-with'] !== 'BSCPE-Hub')) {
       respond(res,403,{error:'Request origin is not allowed'});return true;
     }
-    const publicRead = req.method === 'GET' && segments.length === 3 && segments[2] === 'public';
-    let account = null;
-    if (!publicRead) {
-      const result = await verifyUser();
-      if (result.code !== 200 || !result.account?.id) {
-        respond(res,result.code===503?503:401,{error:'Sign in to use the shared Idea Wall'});return true;
-      }
-      account = result.account;
+    const result = await verifyUser();
+    if (result.code !== 200 || !result.account?.id) {
+      respond(res,result.code===503?503:401,{error:'Sign in to use the shared Idea Wall'});return true;
     }
-    const author=String(account?.user_metadata?.display_name || account?.user_metadata?.full_name || account?.user_metadata?.name || 'BSCPE Member').trim().slice(0,36) || 'BSCPE Member';
+    const account=result.account;
+    const author=String(account.user_metadata?.display_name || account.user_metadata?.full_name || account.user_metadata?.name || 'BSCPE Member').trim().slice(0,36) || 'BSCPE Member';
     try {
-      if (req.method==='GET' && (segments.length===2 || publicRead)) {
+      if (req.method==='GET' && segments.length===2) {
         const data=await enqueue(async()=>({notes:await readArray(file),art:await readArray(artFile)}));
-        const visibleItems = items => publicRead ? items.map(item => {
-          if (!item || typeof item !== 'object') return item;
-          const {owner,...visible}=item;
-          return visible;
-        }) : items;
         respond(res,200,{
-          notes:visibleItems(data.notes.slice(0,maxNotes)),
-          art:visibleItems(data.art.slice(-maxMarks)),
-          userId:publicRead?null:account.id
+          notes:data.notes.slice(0,maxNotes),
+          art:data.art.slice(-maxMarks),
+          userId:account.id
         });
         return true;
       }
@@ -245,7 +221,7 @@ export function createApp({
   root = ROOT,
   supabaseUrl = process.env.SUPABASE_URL,
   publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY,
-  siteUrl = defaultSiteUrl(),
+  siteUrl = process.env.SITE_URL || "http://localhost:3000",
   request = fetch
 } = {}) {
   const site = new URL(siteUrl);
@@ -266,7 +242,7 @@ export function createApp({
   }
   async function scanAssets() {
     const assets = new Set();
-    for (const name of ["login.html", "idea-wall.html", ...PAGES]) {
+    for (const name of ["login.html", ...PAGES]) {
       let source;
       try {
         source = await readFile(resolve(root, name), "utf8");
@@ -1171,7 +1147,7 @@ export function createApp({
         }
         if (result.code !== 200) { redirectLogin(res, path); return; }
         approvedAccount = result.account;
-      } else if (path !== "login.html" && path !== "idea-wall.html" && path !== "bscpe-local.js" && path !== "ai-assistant.js" && path !== "capri.js" && !NAVIGATION_ASSETS.has(path) && !/^(?:capri-happy|capri-playful|capri-excited)\.png$/.test(path) && !await allowedAsset(path)) {
+      } else if (path !== "login.html" && path !== "bscpe-local.js" && path !== "ai-assistant.js" && path !== "capri.js" && !NAVIGATION_ASSETS.has(path) && !/^(?:capri-happy|capri-playful|capri-excited)\.png$/.test(path) && !await allowedAsset(path)) {
         json(res, 404, {error:"Not found"});
         return;
       }
