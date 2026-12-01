@@ -4182,13 +4182,6 @@ window.BSCPE_NAV_READY.then(() => {
   let drag=null, draft=null, drawShape=null, initialized=false;
   function tell(text){status.textContent=text;}
   function announce(text){messageBox.textContent=text;messageBox.hidden=false;clearTimeout(announce.timer);announce.timer=setTimeout(()=>{messageBox.hidden=true},4500);}
-  function setWriteAccess(enabled){
-    post.disabled=!enabled;
-    $('ideaAddNote').disabled=!enabled;
-    document.querySelectorAll('[data-wall-tool]').forEach(button=>{
-      button.disabled=!enabled&&button.dataset.wallTool!=='pan';
-    });
-  }
   function normalized(n){return Math.round(n*10)/10;}
   function coordsText(p){return 'X '+Math.round(p.x)+' · Y '+Math.round(p.y);}
   function defaultPosition(note,index){
@@ -4216,10 +4209,6 @@ window.BSCPE_NAV_READY.then(() => {
     setViewport();
   }
   function setTool(name){
-    if(name!=='pan'&&(!ready||!myUserId)){
-      announce(ready?'Sign in to add notes and drawings.':'Connecting to the Idea Wall.');
-      return;
-    }
     tool=name;viewport.dataset.tool=name;
     document.querySelectorAll('[data-wall-tool]').forEach(b=>{
       const active=b.dataset.wallTool===name;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
@@ -4236,8 +4225,6 @@ window.BSCPE_NAV_READY.then(() => {
     });
   }
   function openEditor(at,note=null){
-    if(!ready){announce('Connecting to the Idea Wall.');return;}
-    if(!myUserId){announce('Sign in to add or edit ideas.');return;}
     if(note&&note.owner!==myUserId)return;
     editingNote=note;
     pinAt={x:clamp(normalized(at.x),-100000,100000),y:clamp(normalized(at.y),-100000,100000)};
@@ -4489,14 +4476,14 @@ window.BSCPE_NAV_READY.then(() => {
       }
       const payload=await response.json();
       myUserId=payload.userId||null;
-      ready=true;setWriteAccess(Boolean(myUserId));retryIdeasBtn.hidden=true;
+      ready=true;post.disabled=false;retryIdeasBtn.hidden=true;
       renderNotes(Array.isArray(payload.notes)?payload.notes:[]);
       renderArt(Array.isArray(payload.art)?payload.art:[]);
       tell('Connected · Shared notes and drawings are live.');
-    }catch(e){ready=false;setWriteAccess(false);retryIdeasBtn.hidden=false;tell(e instanceof TypeError?'Cannot connect to '+location.origin+'. Check the Node server.':e.message);if(dialog.open)announce(status.textContent);}
+    }catch(e){ready=false;post.disabled=true;retryIdeasBtn.hidden=false;tell(e instanceof TypeError?'Cannot connect to '+location.origin+'. Check the Node server.':e.message);if(dialog.open)announce(status.textContent);}
   }
   form.addEventListener('submit',async e=>{
-    e.preventDefault();if(!ready||!myUserId||busy)return;
+    e.preventDefault();if(!ready||busy)return;
     const text=input.value.trim();if(!text)return;
     busy=true;post.disabled=true;tell(editingNote?'Saving your note...':'Pinning your idea...');
     try{
@@ -4509,10 +4496,10 @@ window.BSCPE_NAV_READY.then(() => {
       }
       input.value='';$('ideaCharacters').textContent='0 / 220';
       closeEditor();announce(noteBeingEdited?'Your note was updated.':'Your idea is pinned for the BSCPE community.');
-    }catch(error){announce(error.message)}finally{busy=false;await refreshIdeas();setWriteAccess(ready&&Boolean(myUserId));}
+    }catch(error){announce(error.message)}finally{busy=false;await refreshIdeas();post.disabled=!ready;}
   });
   retryIdeasBtn.addEventListener('click',refreshIdeas);
-  setWriteAccess(false);refreshIdeas();
+  post.disabled=true;refreshIdeas();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIdeas()});
   setInterval(()=>{if(!document.hidden)refreshIdeas()},45000);
 })();
