@@ -2588,13 +2588,20 @@ body.sidebar-is-collapsed{--sidebar-width:var(--sidebar-collapsed-width)}
     }
 
     if (page === 'spotify.html') {
-      if (sitePageFrame) sitePageFrame.hidden = true;
-      sitePageVisible = false;
-      musicDockClosed = false;
-      musicDockMinimized = false;
-      document.body.classList.remove('music-routing');
-      document.title = 'Music Studio — BSCPE HUB';
-      renderPersistentMusicDock();
+      const returnToStudio = () => {
+        if (sitePageFrame) sitePageFrame.hidden = true;
+        sitePageVisible = false;
+        musicDockClosed = false;
+        musicDockMinimized = false;
+        document.body.classList.remove('music-routing');
+        document.title = 'Music Studio — BSCPE HUB';
+        renderPersistentMusicDock();
+      };
+      if (typeof document.startViewTransition === 'function') {
+        document.startViewTransition(returnToStudio);
+      } else {
+        returnToStudio();
+      }
       return true;
     }
 
@@ -2602,6 +2609,7 @@ body.sidebar-is-collapsed{--sidebar-width:var(--sidebar-collapsed-width)}
       sitePageFrame = document.createElement('iframe');
       sitePageFrame.id = 'bscpePersistentSitePage';
       sitePageFrame.title = 'BSCPE Hub page';
+      sitePageFrame.hidden = true;
       sitePageFrame.style.cssText =
         'position:fixed;inset:0;z-index:10000;width:100vw;height:100vh;height:100dvh;border:0;background:var(--bg);';
       sitePageFrame.addEventListener('load', () => {
@@ -2612,12 +2620,20 @@ body.sidebar-is-collapsed{--sidebar-width:var(--sidebar-collapsed-width)}
     }
 
     url.searchParams.set('musicFrame', '1');
-    sitePageVisible = true;
-    document.body.classList.add('music-routing');
-    document.title = 'BSCPE HUB';
-    sitePageFrame.hidden = false;
-    sitePageFrame.src = url.href;
-    renderPersistentMusicDock();
+    const navigateFrame = () => new Promise(resolve => {
+      sitePageFrame.addEventListener('load', resolve, {once:true});
+      sitePageVisible = true;
+      document.body.classList.add('music-routing');
+      document.title = 'BSCPE HUB';
+      sitePageFrame.hidden = false;
+      sitePageFrame.src = url.href;
+      renderPersistentMusicDock();
+    });
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(navigateFrame);
+    } else {
+      navigateFrame();
+    }
     return true;
   }
 
